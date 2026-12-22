@@ -1,1 +1,2019 @@
 
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Su Arıtma Pro - Servis & Müşteri Takip</title>
+    <!-- PWA Meta Etiketleri -->
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="SuArıtmaPro">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            -webkit-tap-highlight-color: transparent;
+            background-color: #f1f5f9;
+            overscroll-behavior-y: none;
+            /* Yüzen alt menünün içeriği kapatmaması için iPhone 17 Pro safe-area boşluğu */
+            padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px));
+        }
+        /* iPhone 17 Pro Dinamik Ada (Dynamic Island) uyumlu üst başlık */
+        .ios-header {
+            padding-top: max(16px, env(safe-area-inset-top, 0px));
+        }
+        /* iOS otomatik yakınlaştırmayı (auto-zoom) önlemek için tüm form elemanları en az 16px */
+        input[type="text"],
+        input[type="tel"],
+        input[type="number"],
+        input[type="date"],
+        textarea,
+        select {
+            font-size: 16px !important;
+        }
+        /* Yüzen (Floating) Alt Menü Konumlandırması (Home Indicator uyumlu) */
+        .floating-bottom-nav {
+            position: fixed;
+            left: 14px;
+            right: 14px;
+            bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+            z-index: 40;
+            max-width: 540px;
+            margin: 0 auto;
+        }
+        /* Toast (Bildirim) yumuşak açılış/kapanış ve dokunarak kapatma */
+        #toast {
+            top: calc(max(16px, env(safe-area-inset-top, 0px)) + 68px);
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+        #toast.toast-hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: translate(-50%, 20px);
+        }
+        #toast.toast-visible {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translate(-50%, 0);
+        }
+        /* Özel Kaydırma Çubuğu */
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Animasyonlar */
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0.6; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .animate-slide-up {
+            animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+    <!-- Üst Başlık (Header) -->
+    <header id="app-header" class="ios-header bg-gradient-to-r from-slate-900 via-brand-900 to-brand-700 text-white shadow-lg sticky top-0 z-30 transition-all duration-300">
+        <div class="max-w-3xl mx-auto px-4 pb-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-3 min-w-0">
+                <div id="header-logo-container" class="bg-brand-500/20 border border-brand-400/30 p-2 rounded-2xl backdrop-blur-sm w-11 h-11 flex items-center justify-center overflow-hidden shrink-0">
+                    <i class="ph-fill ph-drop text-2xl text-sky-300"></i>
+                </div>
+                <div class="min-w-0">
+                    <h1 id="app-header-title" class="font-extrabold text-lg leading-tight tracking-tight truncate">Su Arıtma Pro</h1>
+                    <p id="app-header-subtitle" class="text-[11px] text-sky-200 font-medium tracking-wide truncate">Servis • Konum • Fotoğraf Takip</p>
+                </div>
+            </div>
+            <button onclick="openCustomerModal()" class="bg-white text-slate-900 hover:bg-sky-50 active:scale-95 transition px-3.5 py-2.5 rounded-2xl text-xs font-extrabold flex items-center gap-1.5 shadow-md shrink-0">
+                <i class="ph-bold ph-plus text-base text-brand-600"></i>
+                <span>Yeni Müşteri</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Ana İçerik Alanı -->
+    <main class="max-w-3xl mx-auto px-4 py-5 space-y-5">
+
+        <!-- SEKME 1: ÖZET (DASHBOARD) -->
+        <section id="tab-dashboard" class="space-y-5">
+            <!-- Hızlı Arama -->
+            <div class="relative">
+                <i class="ph ph-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xl"></i>
+                <input type="text" id="dashboard-search" onkeypress="if(event.key==='Enter') goToSearchFromDashboard()" placeholder="Hızlı müşteri, telefon veya cihaz ara..." class="w-full pl-12 pr-20 py-3.5 bg-white border border-slate-200 rounded-2xl text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <button onclick="goToSearchFromDashboard()" class="absolute right-2 top-1/2 -translate-y-1/2 bg-brand-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl">Bul</button>
+            </div>
+
+            <!-- Özet İstatistik Kartları -->
+            <div class="grid grid-cols-2 gap-3.5">
+                <!-- Toplam Müşteri -->
+                <div onclick="switchTab('customers', 'all')" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 active:scale-[0.98] transition cursor-pointer">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Toplam Müşteri</span>
+                        <div class="w-8 h-8 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
+                            <i class="ph-fill ph-users text-lg"></i>
+                        </div>
+                    </div>
+                    <div class="text-2xl font-extrabold text-slate-900" id="stat-total-customers">0</div>
+                </div>
+
+                <!-- Geciken Bakımlar -->
+                <div onclick="switchTab('customers', 'overdue')" class="bg-white p-4 rounded-2xl shadow-sm border border-red-200 active:scale-[0.98] transition cursor-pointer">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[11px] font-bold text-red-600 uppercase tracking-wider">Geciken Bakım</span>
+                        <div class="w-8 h-8 rounded-xl bg-red-50 text-red-600 flex items-center justify-center">
+                            <i class="ph-fill ph-warning-circle text-lg"></i>
+                        </div>
+                    </div>
+                    <div class="text-2xl font-extrabold text-red-600" id="stat-overdue">0</div>
+                </div>
+
+                <!-- Bu Ay / Yaklaşan Bakımlar -->
+                <div onclick="switchTab('customers', 'upcoming')" class="bg-white p-4 rounded-2xl shadow-sm border border-amber-200 active:scale-[0.98] transition cursor-pointer">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[11px] font-bold text-amber-700 uppercase tracking-wider">Yaklaşan (30 Gün)</span>
+                        <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                            <i class="ph-fill ph-clock-countdown text-lg"></i>
+                        </div>
+                    </div>
+                    <div class="text-2xl font-extrabold text-amber-600" id="stat-upcoming">0</div>
+                </div>
+
+                <!-- Toplam Alacak -->
+                <div onclick="switchTab('payments')" class="bg-white p-4 rounded-2xl shadow-sm border border-teal-200 active:scale-[0.98] transition cursor-pointer">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[11px] font-bold text-teal-700 uppercase tracking-wider">Toplam Alacak</span>
+                        <div class="w-8 h-8 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center">
+                            <i class="ph-fill ph-wallet text-lg"></i>
+                        </div>
+                    </div>
+                    <div class="text-2xl font-extrabold text-teal-700" id="stat-receivables">0 ₺</div>
+                </div>
+            </div>
+
+            <!-- Hızlı İşlemler -->
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80">
+                <h2 class="text-xs font-extrabold text-slate-500 uppercase tracking-wider mb-3">Hızlı İşlemler</h2>
+                <div class="grid grid-cols-4 gap-2">
+                    <button onclick="openCustomerModal()" class="flex flex-col items-center justify-center p-2.5 rounded-2xl bg-brand-50 text-brand-700 hover:bg-brand-100 active:scale-95 transition border border-brand-100">
+                        <i class="ph-bold ph-user-plus text-2xl mb-1"></i>
+                        <span class="text-[10px] font-bold text-center">Müşteri Ekle</span>
+                    </button>
+                    <button onclick="switchTab('customers', 'overdue')" class="flex flex-col items-center justify-center p-2.5 rounded-2xl bg-red-50 text-red-700 hover:bg-red-100 active:scale-95 transition border border-red-100">
+                        <i class="ph-bold ph-wrench text-2xl mb-1"></i>
+                        <span class="text-[10px] font-bold text-center">Gecikenler</span>
+                    </button>
+                    <button onclick="switchTab('payments')" class="flex flex-col items-center justify-center p-2.5 rounded-2xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 active:scale-95 transition border border-emerald-100">
+                        <i class="ph-bold ph-hand-coins text-2xl mb-1"></i>
+                        <span class="text-[10px] font-bold text-center">Ödeme Al</span>
+                    </button>
+                    <button onclick="openBulkWaModal()" class="flex flex-col items-center justify-center p-2.5 rounded-2xl bg-green-50 text-green-700 hover:bg-green-100 active:scale-95 transition border border-green-100">
+                        <i class="ph-fill ph-whatsapp-logo text-2xl mb-1"></i>
+                        <span class="text-[10px] font-bold text-center">Toplu WA</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Öncelikli Bakım Listesi -->
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-base font-extrabold text-slate-800">Acil & Yaklaşan Bakımlar</h2>
+                    <button onclick="switchTab('customers', 'all')" class="text-xs font-bold text-brand-600 hover:underline">Tümünü Gör</button>
+                </div>
+                <div id="dashboard-urgent-list" class="space-y-3.5">
+                    <!-- JS ile doldurulacak -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SEKME 2: MÜŞTERİLER -->
+        <section id="tab-customers" class="hidden space-y-4">
+            <!-- Arama Çubuğu -->
+            <div class="relative">
+                <i class="ph ph-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xl"></i>
+                <input type="text" id="customer-search" oninput="renderCustomers()" placeholder="İsim, telefon, adres veya cihaz ara..." class="w-full pl-12 pr-4 py-3.5 bg-white border border-slate-200 rounded-2xl text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+            </div>
+
+            <!-- Filtre Butonları -->
+            <div class="flex gap-2 overflow-x-auto pb-1 no-scrollbar" id="customer-filters">
+                <button data-filter="all" onclick="setCustomerFilter('all')" class="filter-chip px-4 py-2.5 rounded-full text-xs font-bold whitespace-nowrap bg-slate-900 text-white shadow-sm transition">Tümü</button>
+                <button data-filter="overdue" onclick="setCustomerFilter('overdue')" class="filter-chip px-4 py-2.5 rounded-full text-xs font-bold whitespace-nowrap bg-white text-slate-600 border border-slate-200 transition">Gecikti</button>
+                <button data-filter="upcoming" onclick="setCustomerFilter('upcoming')" class="filter-chip px-4 py-2.5 rounded-full text-xs font-bold whitespace-nowrap bg-white text-slate-600 border border-slate-200 transition">Yaklaşıyor</button>
+                <button data-filter="debt" onclick="setCustomerFilter('debt')" class="filter-chip px-4 py-2.5 rounded-full text-xs font-bold whitespace-nowrap bg-white text-slate-600 border border-slate-200 transition">Borçlu Olanlar</button>
+            </div>
+
+            <!-- Müşteri Kartları Listesi -->
+            <div id="customers-list" class="space-y-3.5">
+                <!-- JS ile doldurulacak -->
+            </div>
+        </section>
+
+        <!-- SEKME 3: KASA & ÖDEMELER -->
+        <section id="tab-payments" class="hidden space-y-5">
+            <!-- Kasa Özeti -->
+            <div class="grid grid-cols-2 gap-3.5">
+                <div class="bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-4 rounded-2xl shadow-md">
+                    <span class="text-[11px] font-bold text-emerald-100 uppercase tracking-wider">Alınan Ödeme</span>
+                    <div class="text-2xl font-extrabold mt-1" id="ledger-total-collected">0 ₺</div>
+                </div>
+                <div class="bg-gradient-to-br from-rose-500 to-red-600 text-white p-4 rounded-2xl shadow-md">
+                    <span class="text-[11px] font-bold text-rose-100 uppercase tracking-wider">Kalan Alacak</span>
+                    <div class="text-2xl font-extrabold mt-1" id="ledger-total-pending">0 ₺</div>
+                </div>
+            </div>
+
+            <!-- Borçlu Müşteriler -->
+            <div class="space-y-3">
+                <h2 class="text-base font-extrabold text-slate-800">Borçlu Müşteriler</h2>
+                <div id="debtors-list" class="space-y-2.5">
+                    <!-- JS ile doldurulacak -->
+                </div>
+            </div>
+
+            <!-- Son Tahsilatlar / İşlemler -->
+            <div class="space-y-3">
+                <h2 class="text-base font-extrabold text-slate-800">Son Ödemeler</h2>
+                <div id="recent-transactions-list" class="space-y-2.5">
+                    <!-- JS ile doldurulacak -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SEKME 4: AYARLAR & YEDEK -->
+        <section id="tab-settings" class="hidden space-y-5">
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center shrink-0">
+                        <i class="ph-fill ph-paint-brush text-2xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-extrabold text-slate-800 text-base">Dükkan & Görünüm Ayarları</h3>
+                        <p class="text-xs text-slate-500">Logo, isim, tema rengi ve WhatsApp şablonu</p>
+                    </div>
+                </div>
+                <form id="settings-form" onsubmit="saveSettings(event)" class="space-y-3.5">
+                    <!-- Logo Yükleme Alanı -->
+                    <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 flex items-center gap-3.5">
+                        <div id="settings-logo-preview" class="w-14 h-14 rounded-2xl bg-brand-100 text-brand-600 flex items-center justify-center overflow-hidden shrink-0 border border-brand-200">
+                            <i class="ph-fill ph-drop text-2xl"></i>
+                        </div>
+                        <div class="flex-1 space-y-1.5">
+                            <p class="text-xs font-bold text-slate-700">Dükkan Logosu</p>
+                            <div class="flex gap-2">
+                                <label class="inline-flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold px-3 py-2 rounded-xl cursor-pointer active:scale-95 transition">
+                                    <i class="ph-bold ph-image text-sm"></i>
+                                    <span>Logo Seç</span>
+                                    <input type="file" id="set-logo-input" accept="image/*" onchange="handleLogoUpload(event)" class="hidden">
+                                </label>
+                                <button type="button" id="remove-logo-btn" onclick="removeShopLogo()" class="hidden inline-flex items-center gap-1 bg-red-50 text-red-600 text-xs font-bold px-2.5 py-2 rounded-xl">
+                                    <i class="ph-bold ph-trash"></i> Sil
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Dükkan / Firma Adı</label>
+                            <input type="text" id="set-shop-name" placeholder="Örn: Su Arıtma Pro" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Alt Başlık / Slogan</label>
+                            <input type="text" id="set-shop-subtitle" placeholder="Örn: Yetkili Servis & Filtre" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1.5">Üst Başlık Tema Rengi</label>
+                        <div class="grid grid-cols-4 gap-2" id="theme-picker">
+                            <button type="button" onclick="selectThemeColor('ocean')" data-theme="ocean" class="theme-chip h-10 rounded-xl bg-gradient-to-r from-slate-900 via-sky-900 to-sky-700 border-2 border-transparent text-white text-[10px] font-bold">Okyanus</button>
+                            <button type="button" onclick="selectThemeColor('emerald')" data-theme="emerald" class="theme-chip h-10 rounded-xl bg-gradient-to-r from-slate-900 via-emerald-900 to-emerald-700 border-2 border-transparent text-white text-[10px] font-bold">Zümrüt</button>
+                            <button type="button" onclick="selectThemeColor('navy')" data-theme="navy" class="theme-chip h-10 rounded-xl bg-gradient-to-r from-slate-950 via-blue-950 to-blue-800 border-2 border-transparent text-white text-[10px] font-bold">Lacivert</button>
+                            <button type="button" onclick="selectThemeColor('indigo')" data-theme="indigo" class="theme-chip h-10 rounded-xl bg-gradient-to-r from-slate-900 via-indigo-900 to-indigo-700 border-2 border-transparent text-white text-[10px] font-bold">İndigo</button>
+                        </div>
+                        <input type="hidden" id="set-theme-color" value="ocean">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Firma Telefonu</label>
+                            <input type="tel" id="set-shop-phone" placeholder="05XX XXX XX XX" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Varsayılan Bakım Periyodu</label>
+                            <select id="set-default-period" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                <option value="3">3 Ay</option>
+                                <option value="6">6 Ay</option>
+                                <option value="9">9 Ay</option>
+                                <option value="12">12 Ay (1 Yıl)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Firma Adresi (Servis Formu için)</label>
+                        <input type="text" id="set-shop-address" placeholder="İlçe / İl" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">WhatsApp Mesaj Şablonu</label>
+                        <textarea id="set-wa-template" rows="3" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none"></textarea>
+                        <p class="text-[10px] text-slate-400 mt-1">Kullanılabilir alanlar: <strong>{isim}</strong>, <strong>{cihaz}</strong>, <strong>{tarih}</strong>, <strong>{dukkan}</strong></p>
+                    </div>
+                    <button type="submit" class="w-full py-3 rounded-2xl bg-brand-600 hover:bg-brand-700 active:scale-95 text-white font-bold text-sm transition shadow-sm">
+                        Ayarları Kaydet
+                    </button>
+                </form>
+            </div>
+
+            <!-- Otomatik Kayıt Bilgisi -->
+            <div class="bg-sky-50 border border-sky-200 p-4 rounded-2xl flex items-start gap-3">
+                <i class="ph-fill ph-shield-check text-2xl text-brand-600 shrink-0 mt-0.5"></i>
+                <div>
+                    <h3 class="font-bold text-slate-800 text-sm">Verileriniz Otomatik Kaydedilir</h3>
+                    <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">Eklediğiniz tüm müşteriler, fotoğraflar, GPS konumları ve ödemeler anında telefonunuzun tarayıcı hafızasına kaydedilir.</p>
+                </div>
+            </div>
+
+            <!-- Sabah 08:00 Bakım Hatırlatıcısı (iPhone Takvim & Bildirim) -->
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-amber-200 space-y-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                        <i class="ph-fill ph-bell-ringing text-2xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-extrabold text-slate-800 text-sm">Sabah 08:00 Bakım Bildirimi</h3>
+                        <p class="text-xs text-slate-500">Uygulama kapalıyken bile iPhone'dan bildirim al</p>
+                    </div>
+                </div>
+                <p class="text-xs text-slate-600 leading-relaxed">Günü gelen ve geciken tüm bakımlarınızı <strong>her sabah 08:00 alarmlı</strong> olarak iPhone Takvim uygulamanıza tek tıkla ekleyebilirsiniz.</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <button onclick="exportMorningCalendar()" class="flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-bold py-3.5 px-4 rounded-2xl shadow-sm transition text-xs">
+                        <i class="ph-bold ph-calendar-plus text-lg"></i>
+                        <span>08:00 Takvim Alarmı İndir</span>
+                    </button>
+                    <button onclick="requestDailyNotification()" class="flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 font-bold py-3.5 px-4 rounded-2xl transition border border-slate-200 text-xs">
+                        <i class="ph-bold ph-bell text-lg text-brand-600"></i>
+                        <span>Bildirim İzni Ver / Test Et</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Veri Yedekleme -->
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+                <div>
+                    <h3 class="font-extrabold text-slate-800 text-base">Manuel Yedekleme (Önerilir)</h3>
+                    <p class="text-xs text-slate-500 mt-1">Telefon değiştirirseniz veya tarayıcı verilerini temizlerseniz kayıtlarınızı geri yüklemek için haftada bir JSON yedeği indirip Google Drive veya WhatsApp'ta saklayın.</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button onclick="exportData()" class="flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 active:scale-95 text-white font-bold py-4 px-4 rounded-2xl shadow-sm transition">
+                        <i class="ph-bold ph-download-simple text-xl"></i>
+                        <span>Yedek İndir (JSON)</span>
+                    </button>
+                    <label class="flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 font-bold py-4 px-4 rounded-2xl cursor-pointer transition border border-slate-200">
+                        <i class="ph-bold ph-upload-simple text-xl"></i>
+                        <span>Yedek Yükle</span>
+                        <input type="file" accept=".json" onchange="importData(event)" class="hidden">
+                    </label>
+                </div>
+            </div>
+
+            <!-- Ana Ekrana Ekleme Rehberi -->
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center">
+                        <i class="ph-bold ph-device-mobile text-2xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-sm">Telefona Uygulama Gibi Kur</h3>
+                        <p class="text-xs text-slate-500">Tam ekran ve hızlı erişim için</p>
+                    </div>
+                </div>
+                <div class="bg-slate-50 p-3.5 rounded-xl text-xs text-slate-700 space-y-2 leading-relaxed border border-slate-100">
+                    <p><strong>Android (Chrome):</strong> Sağ üstteki <strong>⋮</strong> menüsüne dokunun ve <strong>"Ana ekrana ekle"</strong> seçeneğini seçin.</p>
+                    <p><strong>iPhone (Safari):</strong> Alttaki <strong>Paylaş (↑)</strong> simgesine dokunun ve <strong>"Ana Ekrana Ekle"</strong> seçeneğine basın.</p>
+                </div>
+            </div>
+
+            <!-- Tüm Verileri Temizle -->
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-red-200 space-y-3">
+                <h3 class="font-bold text-red-600 text-sm">Veri Temizliği</h3>
+                <p class="text-xs text-slate-500">Kendi verilerinizi sıfırdan girmek isterseniz örnek kayıtları ve tüm listeyi temizleyebilirsiniz.</p>
+                <button onclick="confirmClearAllData()" class="w-full py-3.5 px-4 rounded-xl border border-red-200 bg-red-50 text-red-600 hover:bg-red-100 font-bold text-sm transition flex items-center justify-center gap-2">
+                    <i class="ph-bold ph-trash text-lg"></i>
+                    <span>Tüm Verileri Temizle</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- YÜZEN (FLOATING) ALT NAVİGASYON ÇUBUĞU -->
+    <nav class="floating-bottom-nav bg-slate-900/95 backdrop-blur-lg text-white rounded-3xl shadow-[0_12px_35px_rgba(15,23,42,0.35)] border border-white/10 p-1.5">
+        <div class="grid grid-cols-4 gap-1">
+            <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn flex flex-col items-center justify-center py-3 px-2 rounded-2xl bg-brand-600 text-white transition active:scale-95 min-h-[60px]">
+                <i class="ph-fill ph-squares-four text-2xl"></i>
+                <span class="text-[11px] font-bold mt-1">Özet</span>
+            </button>
+            <button onclick="switchTab('customers')" id="nav-customers" class="nav-btn flex flex-col items-center justify-center py-3 px-2 rounded-2xl text-slate-300 hover:text-white transition active:scale-95 min-h-[60px]">
+                <i class="ph ph-users text-2xl"></i>
+                <span class="text-[11px] font-semibold mt-1">Müşteriler</span>
+            </button>
+            <button onclick="switchTab('payments')" id="nav-payments" class="nav-btn flex flex-col items-center justify-center py-3 px-2 rounded-2xl text-slate-300 hover:text-white transition active:scale-95 min-h-[60px]">
+                <i class="ph ph-wallet text-2xl"></i>
+                <span class="text-[11px] font-semibold mt-1">Kasa</span>
+            </button>
+            <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn flex flex-col items-center justify-center py-3 px-2 rounded-2xl text-slate-300 hover:text-white transition active:scale-95 min-h-[60px]">
+                <i class="ph ph-gear text-2xl"></i>
+                <span class="text-[11px] font-semibold mt-1">Ayarlar</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- MODAL 1: MÜŞTERİ EKLE / DÜZENLE -->
+    <div id="customer-modal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-slide-up">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+                <h3 class="font-extrabold text-lg text-slate-800" id="customer-modal-title">Yeni Müşteri Ekle</h3>
+                <button onclick="closeCustomerModal()" class="w-9 h-9 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center hover:bg-slate-300">
+                    <i class="ph-bold ph-x text-lg"></i>
+                </button>
+            </div>
+            <form id="customer-form" onsubmit="saveCustomer(event)" class="p-5 overflow-y-auto space-y-4">
+                <input type="hidden" id="cust-id">
+                <input type="hidden" id="cust-lat">
+                <input type="hidden" id="cust-lng">
+                <input type="hidden" id="cust-photo-data">
+
+                <!-- FOTOĞRAF EKLEME ALANI -->
+                <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 flex items-center gap-4">
+                    <div id="photo-preview-box" class="w-16 h-16 rounded-2xl bg-slate-200 text-slate-400 flex items-center justify-center overflow-hidden shrink-0 border border-slate-300">
+                        <i class="ph-fill ph-camera text-2xl"></i>
+                    </div>
+                    <div class="flex-1 space-y-1.5">
+                        <p class="text-xs font-bold text-slate-700">Cihaz / Müşteri Fotoğrafı</p>
+                        <div class="flex gap-2">
+                            <label class="inline-flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl cursor-pointer active:scale-95 transition">
+                                <i class="ph-bold ph-camera text-sm"></i>
+                                <span>Fotoğraf Ekle</span>
+                                <input type="file" id="cust-photo-input" accept="image/*" capture="environment" onchange="handlePhotoUpload(event)" class="hidden">
+                            </label>
+                            <button type="button" id="remove-photo-btn" onclick="removePhoto()" class="hidden inline-flex items-center gap-1 bg-red-50 text-red-600 text-xs font-bold px-3 py-2 rounded-xl">
+                                <i class="ph-bold ph-trash"></i> Sil
+                            </button>
+                        </div>
+                        <p class="text-[10px] text-slate-400">Otomatik sıkıştırılır (max 400x400px JPEG)</p>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Ad Soyad *</label>
+                    <input type="text" id="cust-name" required placeholder="Örn: Ahmet Yılmaz" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:outline-none text-sm">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Telefon *</label>
+                        <input type="tel" id="cust-phone" required placeholder="05XX XXX XX XX" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:outline-none text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Cihaz Modeli</label>
+                        <input type="text" id="cust-device" placeholder="Örn: 6 Aşamalı Pompalı" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:outline-none text-sm">
+                    </div>
+                </div>
+
+                <!-- OTOMATİK KONUM ÇEKME (GPS) + ADRES -->
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <label class="block text-xs font-bold text-slate-600">Adres & Konum</label>
+                        <button type="button" id="btn-get-location" onclick="getCurrentLocation()" class="inline-flex items-center gap-1.5 bg-sky-100 hover:bg-sky-200 text-brand-800 text-xs font-bold px-3 py-1.5 rounded-xl transition active:scale-95">
+                            <i class="ph-bold ph-crosshair text-sm"></i>
+                            <span id="btn-loc-text">Konumumu Al</span>
+                        </button>
+                    </div>
+                    <textarea id="cust-address" rows="2" placeholder="Mahalle, Sokak, No, Daire..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:outline-none text-sm"></textarea>
+                    <div id="gps-badge" class="hidden flex items-center justify-between bg-emerald-50 border border-emerald-200 text-emerald-800 px-3 py-2 rounded-xl text-xs">
+                        <span class="flex items-center gap-1.5 font-semibold"><i class="ph-fill ph-map-pin text-emerald-600"></i> <span id="gps-coords-text">GPS Kaydedildi</span></span>
+                        <button type="button" onclick="clearGPS()" class="text-rose-600 font-bold text-[11px]">Kaldır</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Son Değişim / Kurulum</label>
+                        <input type="date" id="cust-last-date" onchange="calculateNextDatePreview()" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:outline-none text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Bakım Periyodu</label>
+                        <select id="cust-period" onchange="calculateNextDatePreview()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:outline-none text-sm bg-white">
+                            <option value="3">3 Ay</option>
+                            <option value="6" selected>6 Ay</option>
+                            <option value="9">9 Ay</option>
+                            <option value="12">12 Ay (1 Yıl)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="bg-brand-50 border border-brand-200 rounded-xl p-3 flex items-center justify-between text-sm">
+                    <span class="text-brand-900 font-semibold">Bir Sonraki Değişim:</span>
+                    <span class="font-extrabold text-brand-700" id="next-date-preview">-</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Toplam Tutar (₺)</label>
+                        <input type="number" id="cust-total-fee" min="0" step="1" placeholder="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:outline-none text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Ödenen Tutar (₺)</label>
+                        <input type="number" id="cust-paid-fee" min="0" step="1" placeholder="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:outline-none text-sm">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Notlar</label>
+                    <textarea id="cust-notes" rows="2" placeholder="Özel notlar, TDS değeri, tank basıncı..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:outline-none text-sm"></textarea>
+                </div>
+
+                <div class="pt-2 flex gap-3">
+                    <button type="button" onclick="closeCustomerModal()" class="flex-1 py-3.5 rounded-2xl bg-slate-100 text-slate-700 font-bold text-sm">İptal</button>
+                    <button type="submit" class="flex-1 py-3.5 rounded-2xl bg-brand-600 text-white font-bold text-sm shadow-md hover:bg-brand-700">Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: MÜŞTERİ DETAY & BAKIM GEÇMİŞİ -->
+    <div id="detail-modal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-slide-up">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+                <div>
+                    <h3 class="font-extrabold text-lg text-slate-800" id="detail-name">Müşteri Adı</h3>
+                    <p class="text-xs text-slate-500" id="detail-device">Cihaz Modeli</p>
+                </div>
+                <button onclick="closeDetailModal()" class="w-9 h-9 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center">
+                    <i class="ph-bold ph-x text-lg"></i>
+                </button>
+            </div>
+            <div class="p-5 overflow-y-auto space-y-5" id="detail-content">
+                <!-- JS ile doldurulacak -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: YENİ BAKIM / FİLTRE DEĞİŞİMİ EKLE -->
+    <div id="maintenance-modal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-[60] hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-teal-50">
+                <h3 class="font-extrabold text-lg text-teal-900">Bakım / Filtre Değişimi Ekle</h3>
+                <button onclick="closeMaintenanceModal()" class="w-9 h-9 rounded-full bg-teal-100 text-teal-800 flex items-center justify-center">
+                    <i class="ph-bold ph-x text-lg"></i>
+                </button>
+            </div>
+            <form onsubmit="saveMaintenance(event)" class="p-5 overflow-y-auto space-y-4">
+                <input type="hidden" id="maint-cust-id">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">İşlem / Filtre Türü *</label>
+                    <select id="maint-type" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 text-sm bg-white">
+                        <option value="1-2-3. Aşama Sediment/Karbon Değişimi">1-2-3. Aşama Sediment/Karbon Değişimi</option>
+                        <option value="Tam Set Filtre + Membran Değişimi">Tam Set Filtre + Membran Değişimi</option>
+                        <option value="Membran Değişimi">Membran Değişimi</option>
+                        <option value="Tatlandırıcı / Mineral Filtre Değişimi">Tatlandırıcı / Mineral Filtre Değişimi</option>
+                        <option value="Genel Bakım & TDS Ölçümü">Genel Bakım & TDS Ölçümü</option>
+                        <option value="Tank / Musluk / Arıza Tamiri">Tank / Musluk / Arıza Tamiri</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">İşlem Tarihi *</label>
+                    <input type="date" id="maint-date" required class="w-full px-3.5 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Bakım Ücreti (₺)</label>
+                        <input type="number" id="maint-fee" min="0" value="0" required class="w-full px-3.5 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Alınan Ödeme (₺)</label>
+                        <input type="number" id="maint-paid" min="0" value="0" required class="w-full px-3.5 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Notlar</label>
+                    <textarea id="maint-notes" rows="2" placeholder="Örn: TDS giriş 280, çıkış 18 ppm..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 text-sm"></textarea>
+                </div>
+                <div class="pt-2 flex gap-3">
+                    <button type="button" onclick="closeMaintenanceModal()" class="flex-1 py-3.5 rounded-2xl bg-slate-100 text-slate-700 font-bold text-sm">İptal</button>
+                    <button type="submit" class="flex-1 py-3.5 rounded-2xl bg-teal-600 text-white font-bold text-sm shadow-md hover:bg-teal-700">Bakımı Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 4: HIZLI ÖDEME AL -->
+    <div id="payment-modal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-[60] hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-sm rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-emerald-50">
+                <h3 class="font-extrabold text-lg text-emerald-900">Ödeme Al</h3>
+                <button onclick="closePaymentModal()" class="w-9 h-9 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center">
+                    <i class="ph-bold ph-x text-lg"></i>
+                </button>
+            </div>
+            <form onsubmit="saveQuickPayment(event)" class="p-5 space-y-4">
+                <input type="hidden" id="pay-cust-id">
+                <div class="text-center">
+                    <p class="text-sm font-bold text-slate-700" id="pay-cust-name">-</p>
+                    <p class="text-xs text-slate-400 mt-0.5">Kalan Borç:</p>
+                    <p class="text-2xl font-extrabold text-rose-600" id="pay-cust-balance">0 ₺</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Alınan Tutar (₺) *</label>
+                    <input type="number" id="pay-amount" min="1" required class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 text-xl font-extrabold text-center">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Açıklama</label>
+                    <input type="text" id="pay-note" value="Borç Tahsilatı" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 text-sm">
+                </div>
+                <div class="pt-1 flex gap-3">
+                    <button type="button" onclick="closePaymentModal()" class="flex-1 py-3.5 rounded-2xl bg-slate-100 text-slate-700 font-bold text-sm">İptal</button>
+                    <button type="submit" class="flex-1 py-3.5 rounded-2xl bg-emerald-600 text-white font-bold text-sm shadow-md hover:bg-emerald-700">Tahsil Et</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 5: FOTOĞRAF BÜYÜTME (LIGHTBOX) -->
+    <div id="photo-lightbox" onclick="closeLightbox()" class="fixed inset-0 bg-slate-950/90 backdrop-blur-sm z-[95] hidden flex items-center justify-center p-4">
+        <button class="absolute top-6 right-6 w-11 h-11 rounded-full bg-white/15 text-white flex items-center justify-center text-2xl">
+            <i class="ph-bold ph-x"></i>
+        </button>
+        <img id="lightbox-img" src="" alt="Müşteri Cihaz Fotoğrafı" class="max-w-full max-h-[85vh] rounded-2xl shadow-2xl object-contain">
+    </div>
+
+    <!-- MODAL 6: TOPLU WHATSAPP MESAJI GÖNDERME -->
+    <div id="bulk-wa-modal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-[70] hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-slide-up">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-emerald-50">
+                <div>
+                    <h3 class="font-extrabold text-lg text-emerald-900">Toplu WhatsApp Mesajı</h3>
+                    <p class="text-[11px] text-emerald-700">Filtrele ve sırayla tek tıkla gönder</p>
+                </div>
+                <button onclick="closeBulkWaModal()" class="w-9 h-9 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center">
+                    <i class="ph-bold ph-x text-lg"></i>
+                </button>
+            </div>
+            <div class="p-5 overflow-y-auto space-y-4">
+                <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                    <button onclick="renderBulkWaList('overdue')" data-bfilter="overdue" class="bulk-wa-chip px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap bg-red-600 text-white">Gecikenler</button>
+                    <button onclick="renderBulkWaList('upcoming')" data-bfilter="upcoming" class="bulk-wa-chip px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-600">Yaklaşanlar</button>
+                    <button onclick="renderBulkWaList('debt')" data-bfilter="debt" class="bulk-wa-chip px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-600">Borçlular</button>
+                    <button onclick="renderBulkWaList('all')" data-bfilter="all" class="bulk-wa-chip px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-600">Tümü</button>
+                </div>
+                <div id="bulk-wa-list" class="space-y-2.5">
+                    <!-- JS ile doldurulacak -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BİLDİRİM (TOAST) MESAJ KUTUSU (Üzerine dokunarak kapatılabilir) -->
+    <div id="toast" onclick="hideToast()" class="toast-hidden fixed left-1/2 bg-slate-900 text-white px-5 py-3 rounded-full shadow-xl text-sm font-bold z-[100] flex items-center gap-2 whitespace-nowrap border border-white/10 cursor-pointer">
+        <i class="ph-fill ph-check-circle text-emerald-400 text-lg" id="toast-icon"></i>
+        <span id="toast-msg">İşlem başarılı</span>
+    </div>
+
+    <!-- ÖZEL ONAY (CONFIRM) MODALI -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-[90] hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-xs rounded-3xl p-5 shadow-2xl space-y-4 text-center">
+            <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto">
+                <i class="ph-fill ph-warning text-2xl"></i>
+            </div>
+            <div>
+                <h4 class="font-extrabold text-slate-800 text-base" id="confirm-title">Emin misiniz?</h4>
+                <p class="text-xs text-slate-500 mt-1" id="confirm-desc">Bu işlem geri alınamaz.</p>
+            </div>
+            <div class="flex gap-2.5">
+                <button onclick="closeConfirmModal()" class="flex-1 py-3 rounded-2xl bg-slate-100 text-slate-700 font-bold text-sm">Vazgeç</button>
+                <button id="confirm-yes-btn" class="flex-1 py-3 rounded-2xl bg-red-600 text-white font-bold text-sm">Evet, Sil</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'su_aritma_pro_v2';
+        const DEFAULT_SETTINGS = {
+            shopName: 'Su Arıtma Pro',
+            shopSubtitle: 'Servis • Konum • Fotoğraf Takip',
+            shopLogo: '',
+            themeColor: 'ocean',
+            shopPhone: '',
+            shopAddress: 'Uşak',
+            defaultPeriod: 6,
+            waTemplate: 'Merhaba {isim}, {dukkan} olarak su arıtma cihazınızın ({cihaz}) filtre değişim zamanı ({tarih}) gelmiştir. Uygun olduğunuzda bakım için randevu oluşturabiliriz. İyi günler dileriz.'
+        };
+        const THEME_CLASSES = {
+            ocean: 'from-slate-900 via-brand-900 to-brand-700',
+            emerald: 'from-slate-900 via-emerald-900 to-emerald-700',
+            navy: 'from-slate-950 via-blue-950 to-blue-800',
+            indigo: 'from-slate-900 via-indigo-900 to-indigo-700'
+        };
+        let appData = {
+            customers: [],
+            transactions: [],
+            settings: { ...DEFAULT_SETTINGS }
+        };
+        let currentFilter = 'all';
+        let confirmCallback = null;
+        let toastTimer = null;
+
+        // Yardımcı Tarih ve Format Fonksiyonları
+        function getTodayStr() {
+            return new Date().toISOString().split('T')[0];
+        }
+        function addMonthsToDate(dateStr, months) {
+            const d = new Date(dateStr);
+            if (isNaN(d.getTime())) return getTodayStr();
+            d.setMonth(d.getMonth() + parseInt(months));
+            return d.toISOString().split('T')[0];
+        }
+        function formatDateTR(dateStr) {
+            if (!dateStr) return '-';
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return dateStr;
+            return `${parts[2]}.${parts[1]}.${parts[0]}`;
+        }
+        function getDaysDiff(targetDateStr) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const target = new Date(targetDateStr);
+            target.setHours(0, 0, 0, 0);
+            return Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+        }
+        function formatCurrency(val) {
+            return (Number(val) || 0).toLocaleString('tr-TR') + ' ₺';
+        }
+        function formatPhoneForTel(phone) {
+            return (phone || '').replace(/[^0-9+]/g, '');
+        }
+        function formatPhoneForWa(phone) {
+            let clean = (phone || '').replace(/[^0-9]/g, '');
+            if (clean.startsWith('0')) clean = '90' + clean.substring(1);
+            else if (!clean.startsWith('90') && clean.length === 10) clean = '90' + clean;
+            return clean;
+        }
+        function getMapsUrl(c) {
+            if (c.lat && c.lng) {
+                return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.lat + ',' + c.lng)}`;
+            }
+            const q = c.address || c.name || '';
+            return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+        }
+
+        function getMaintenanceStatus(nextDateStr) {
+            const days = getDaysDiff(nextDateStr);
+            if (days < 0) {
+                return { key: 'overdue', label: `Gecikti (${Math.abs(days)} gün)`, badgeClass: 'bg-red-100 text-red-700 border-red-200', days };
+            } else if (days <= 30) {
+                return { key: 'upcoming', label: days === 0 ? 'Bugün!' : `${days} gün kaldı`, badgeClass: 'bg-amber-100 text-amber-800 border-amber-200', days };
+            } else {
+                return { key: 'ok', label: 'Güncel', badgeClass: 'bg-emerald-100 text-emerald-700 border-emerald-200', days };
+            }
+        }
+
+        // Örnek Veriler (İlk Açılışta)
+        function seedSampleData() {
+            const today = new Date();
+            const past7Months = new Date(today); past7Months.setMonth(today.getMonth() - 7);
+            const past5Months = new Date(today); past5Months.setMonth(today.getMonth() - 5);
+            const past1Month = new Date(today); past1Month.setMonth(today.getMonth() - 1);
+
+            const d1 = past7Months.toISOString().split('T')[0];
+            const d2 = past5Months.toISOString().split('T')[0];
+            const d3 = past1Month.toISOString().split('T')[0];
+
+            appData = {
+                customers: [
+                    {
+                        id: 'c1',
+                        name: 'Ahmet Yılmaz',
+                        phone: '0532 111 22 33',
+                        address: 'Atatürk Mah. Cumhuriyet Cad. No:14 D:5',
+                        lat: 38.6823,
+                        lng: 29.4082,
+                        photo: '',
+                        device: '6 Aşamalı Pompalı Tezgah Altı',
+                        lastDate: d1,
+                        period: 6,
+                        nextDate: addMonthsToDate(d1, 6),
+                        totalFee: 1200,
+                        paidFee: 700,
+                        notes: 'Giriş suyu kireçli, tank basıncı kontrol edilecek.',
+                        history: [
+                            { id: 'h1', date: d1, type: 'Tam Set Filtre + Membran Değişimi', fee: 1200, paid: 700, notes: '500 TL kalan bakiye var.' }
+                        ]
+                    },
+                    {
+                        id: 'c2',
+                        name: 'Ayşe Demir',
+                        phone: '0544 555 66 77',
+                        address: 'Cumhuriyet Mah. Gül Sok. No:8',
+                        lat: null,
+                        lng: null,
+                        photo: '',
+                        device: '5 Aşamalı Kapalı Kasa',
+                        lastDate: d2,
+                        period: 6,
+                        nextDate: addMonthsToDate(d2, 6),
+                        totalFee: 650,
+                        paidFee: 650,
+                        notes: 'Hafta sonu aramayı tercih ediyor.',
+                        history: [
+                            { id: 'h2', date: d2, type: '1-2-3. Aşama Sediment/Karbon Değişimi', fee: 650, paid: 650, notes: 'TDS ölçümü: 22 ppm' }
+                        ]
+                    },
+                    {
+                        id: 'c3',
+                        name: 'Mehmet Kaya',
+                        phone: '0505 999 88 77',
+                        address: 'Fatih Mah. 2. Cadde No:22',
+                        lat: null,
+                        lng: null,
+                        photo: '',
+                        device: 'Alkali Mineral 7 Aşamalı',
+                        lastDate: d3,
+                        period: 6,
+                        nextDate: addMonthsToDate(d3, 6),
+                        totalFee: 4500,
+                        paidFee: 3000,
+                        notes: 'Yeni cihaz kurulumu yapıldı.',
+                        history: [
+                            { id: 'h3', date: d3, type: 'İlk Kurulum', fee: 4500, paid: 3000, notes: 'Kalan 1500 TL haftaya alınacak.' }
+                        ]
+                    }
+                ],
+                transactions: [
+                    { id: 't1', customerId: 'c3', customerName: 'Mehmet Kaya', date: d3, type: 'İlk Kurulum Ödemesi', amount: 3000 },
+                    { id: 't2', customerId: 'c2', customerName: 'Ayşe Demir', date: d2, type: 'Filtre Değişimi', amount: 650 },
+                    { id: 't3', customerId: 'c1', customerName: 'Ahmet Yılmaz', date: d1, type: 'Kısmi Ödeme', amount: 700 }
+                ],
+                settings: { ...DEFAULT_SETTINGS }
+            };
+            saveData();
+        }
+
+        function loadData() {
+            const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('su_aritma_pro_data_v1');
+            if (raw) {
+                try {
+                    appData = JSON.parse(raw);
+                    if (!appData.customers) appData.customers = [];
+                    if (!appData.transactions) appData.transactions = [];
+                    appData.settings = { ...DEFAULT_SETTINGS, ...(appData.settings || {}) };
+                } catch (e) {
+                    seedSampleData();
+                }
+            } else {
+                seedSampleData();
+            }
+            applySettingsToUI();
+        }
+
+        function applySettingsToUI() {
+            const s = { ...DEFAULT_SETTINGS, ...(appData.settings || {}) };
+            const titleEl = document.getElementById('app-header-title');
+            const subEl = document.getElementById('app-header-subtitle');
+            const headerEl = document.getElementById('app-header');
+            const headerLogo = document.getElementById('header-logo-container');
+
+            if (titleEl) titleEl.textContent = s.shopName || 'Su Arıtma Pro';
+            if (subEl) subEl.textContent = s.shopSubtitle || DEFAULT_SETTINGS.shopSubtitle;
+
+            if (headerEl) {
+                const grad = THEME_CLASSES[s.themeColor] || THEME_CLASSES.ocean;
+                headerEl.className = `ios-header bg-gradient-to-r ${grad} text-white shadow-lg sticky top-0 z-30 transition-all duration-300`;
+            }
+
+            if (headerLogo) {
+                if (s.shopLogo) {
+                    headerLogo.className = 'bg-white border border-white/40 rounded-2xl w-11 h-11 flex items-center justify-center overflow-hidden shrink-0 shadow-sm';
+                    headerLogo.innerHTML = `<img src="${s.shopLogo}" class="w-full h-full object-contain p-0.5" alt="Logo">`;
+                } else {
+                    headerLogo.className = 'bg-brand-500/20 border border-brand-400/30 p-2 rounded-2xl backdrop-blur-sm w-11 h-11 flex items-center justify-center overflow-hidden shrink-0';
+                    headerLogo.innerHTML = `<i class="ph-fill ph-drop text-2xl text-sky-300"></i>`;
+                }
+            }
+
+            const shopName = document.getElementById('set-shop-name');
+            if (shopName) {
+                shopName.value = s.shopName || '';
+                document.getElementById('set-shop-subtitle').value = s.shopSubtitle || '';
+                document.getElementById('set-shop-phone').value = s.shopPhone || '';
+                document.getElementById('set-shop-address').value = s.shopAddress || '';
+                document.getElementById('set-default-period').value = s.defaultPeriod || 6;
+                document.getElementById('set-wa-template').value = s.waTemplate || DEFAULT_SETTINGS.waTemplate;
+                selectThemeColor(s.themeColor || 'ocean');
+                updateLogoPreview(s.shopLogo || '');
+            }
+        }
+
+        function selectThemeColor(themeKey) {
+            const input = document.getElementById('set-theme-color');
+            if (input) input.value = themeKey;
+            document.querySelectorAll('.theme-chip').forEach(btn => {
+                if (btn.dataset.theme === themeKey) {
+                    btn.classList.add('border-white', 'ring-2', 'ring-brand-500', 'scale-[1.03]');
+                    btn.classList.remove('border-transparent');
+                } else {
+                    btn.classList.remove('border-white', 'ring-2', 'ring-brand-500', 'scale-[1.03]');
+                    btn.classList.add('border-transparent');
+                }
+            });
+        }
+
+        function handleLogoUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                const img = new Image();
+                img.onload = function() {
+                    const maxDim = 200;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > h && w > maxDim) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                    else if (h >= w && h > maxDim) { w = Math.round((w * maxDim) / h); h = maxDim; }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    const compressed = canvas.toDataURL('image/png');
+                    if (!appData.settings) appData.settings = { ...DEFAULT_SETTINGS };
+                    appData.settings.shopLogo = compressed;
+                    updateLogoPreview(compressed);
+                };
+                img.src = evt.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function updateLogoPreview(logoUrl) {
+            const preview = document.getElementById('settings-logo-preview');
+            const rmBtn = document.getElementById('remove-logo-btn');
+            if (!preview || !rmBtn) return;
+            if (logoUrl) {
+                preview.innerHTML = `<img src="${logoUrl}" class="w-full h-full object-contain p-1 bg-white" alt="Logo">`;
+                rmBtn.classList.remove('hidden');
+            } else {
+                preview.innerHTML = `<i class="ph-fill ph-drop text-2xl"></i>`;
+                rmBtn.classList.add('hidden');
+            }
+        }
+
+        function removeShopLogo() {
+            if (!appData.settings) appData.settings = { ...DEFAULT_SETTINGS };
+            appData.settings.shopLogo = '';
+            const input = document.getElementById('set-logo-input');
+            if (input) input.value = '';
+            updateLogoPreview('');
+        }
+
+        function saveSettings(e) {
+            e.preventDefault();
+            appData.settings = {
+                ...(appData.settings || DEFAULT_SETTINGS),
+                shopName: document.getElementById('set-shop-name').value.trim() || 'Su Arıtma Pro',
+                shopSubtitle: document.getElementById('set-shop-subtitle').value.trim() || DEFAULT_SETTINGS.shopSubtitle,
+                themeColor: document.getElementById('set-theme-color').value || 'ocean',
+                shopPhone: document.getElementById('set-shop-phone').value.trim(),
+                shopAddress: document.getElementById('set-shop-address').value.trim(),
+                defaultPeriod: parseInt(document.getElementById('set-default-period').value) || 6,
+                waTemplate: document.getElementById('set-wa-template').value.trim() || DEFAULT_SETTINGS.waTemplate
+            };
+            saveData();
+            applySettingsToUI();
+            showToast('Ayarlar ve görünüm kaydedildi!');
+        }
+
+        function buildWaMessage(c) {
+            const tpl = (appData.settings && appData.settings.waTemplate) ? appData.settings.waTemplate : DEFAULT_SETTINGS.waTemplate;
+            const shop = (appData.settings && appData.settings.shopName) ? appData.settings.shopName : 'Su Arıtma Pro';
+            return tpl
+                .replace(/\{isim\}/g, c.name || 'Müşterimiz')
+                .replace(/\{cihaz\}/g, c.device || 'Su Arıtma')
+                .replace(/\{tarih\}/g, formatDateTR(c.nextDate))
+                .replace(/\{dukkan\}/g, shop);
+        }
+
+        function openBulkWaModal() {
+            document.getElementById('bulk-wa-modal').classList.remove('hidden');
+            renderBulkWaList('overdue');
+        }
+        function closeBulkWaModal() {
+            document.getElementById('bulk-wa-modal').classList.add('hidden');
+        }
+        function renderBulkWaList(filter) {
+            document.querySelectorAll('.bulk-wa-chip').forEach(btn => {
+                if (btn.dataset.bfilter === filter) {
+                    btn.className = 'bulk-wa-chip px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap bg-emerald-600 text-white shadow-sm';
+                } else {
+                    btn.className = 'bulk-wa-chip px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-600';
+                }
+            });
+
+            const list = appData.customers.filter(c => {
+                const st = getMaintenanceStatus(c.nextDate);
+                const bal = Math.max(0, (Number(c.totalFee) || 0) - (Number(c.paidFee) || 0));
+                if (filter === 'overdue') return st.key === 'overdue';
+                if (filter === 'upcoming') return st.key === 'upcoming';
+                if (filter === 'debt') return bal > 0;
+                return true;
+            });
+
+            const el = document.getElementById('bulk-wa-list');
+            if (list.length === 0) {
+                el.innerHTML = `<div class="text-center text-xs text-slate-400 py-8">Bu grupta müşteri bulunamadı.</div>`;
+                return;
+            }
+            el.innerHTML = list.map(c => {
+                const waUrl = `https://wa.me/${formatPhoneForWa(c.phone)}?text=${encodeURIComponent(buildWaMessage(c))}`;
+                return `
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <p class="font-bold text-slate-800 text-sm truncate">${c.name}</p>
+                        <p class="text-[11px] text-slate-500">${c.phone} • ${formatDateTR(c.nextDate)}</p>
+                    </div>
+                    <a href="${waUrl}" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1 shrink-0 active:scale-95 transition">
+                        <i class="ph-fill ph-whatsapp-logo text-base"></i> Gönder
+                    </a>
+                </div>`;
+            }).join('');
+        }
+
+        // TEKNİK SERVİS FORMU (PDF OLARAK KAYDET / YAZDIR)
+        function openServiceFormPDF(custId) {
+            const c = appData.customers.find(x => x.id === custId);
+            if (!c) return;
+            const s = appData.settings || DEFAULT_SETTINGS;
+            const balance = Math.max(0, (Number(c.totalFee) || 0) - (Number(c.paidFee) || 0));
+            const historyRows = (c.history && c.history.length > 0)
+                ? c.history.slice(0, 6).map(h => `
+                    <tr>
+                        <td>${formatDateTR(h.date)}</td>
+                        <td>${h.type}</td>
+                        <td>${formatCurrency(h.fee)}</td>
+                        <td>${formatCurrency(h.paid)}</td>
+                    </tr>`).join('')
+                : `<tr><td colspan="4" style="text-align:center;color:#64748b;">Kayıtlı işlem bulunmuyor.</td></tr>`;
+
+            const win = window.open('', '_blank');
+            if (!win) {
+                showToast('Açılır pencere engellendi, lütfen izin verin', true);
+                return;
+            }
+            win.document.write(`<!DOCTYPE html>
+            <html lang="tr">
+            <head>
+                <meta charset="UTF-8">
+                <title>Teknik Servis Formu - ${c.name}</title>
+                <style>
+                    body { font-family: Arial, sans-serif; color: #0f172a; margin: 24px; font-size: 13px; }
+                    .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0284c7; padding-bottom: 12px; margin-bottom: 18px; }
+                    .title { font-size: 20px; font-weight: bold; color: #0c4a6e; }
+                    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+                    .box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; }
+                    .box h4 { margin: 0 0 6px 0; font-size: 12px; color: #0369a1; text-transform: uppercase; }
+                    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+                    th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; font-size: 12px; }
+                    th { background: #f1f5f9; }
+                    .sigs { display: flex; justify-content: space-between; margin-top: 40px; }
+                    .sig-box { width: 42%; border-top: 1px solid #334155; padding-top: 6px; text-align: center; font-size: 12px; }
+                    .print-btn { background: #0284c7; color: #fff; border: none; padding: 10px 18px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-bottom: 16px; }
+                    @media print { .print-btn { display: none; } body { margin: 10px; } }
+                </style>
+            </head>
+            <body>
+                <button class="print-btn" onclick="window.print()">PDF Olarak Kaydet / Yazdır</button>
+                <div class="header">
+                    <div style="display:flex;align-items:center;gap:12px;">
+                        ${s.shopLogo ? `<img src="${s.shopLogo}" style="width:52px;height:52px;object-fit:contain;border-radius:8px;border:1px solid #e2e8f0;padding:2px;" alt="Logo">` : ''}
+                        <div>
+                            <div class="title">${s.shopName || 'Su Arıtma Pro'}</div>
+                            <div>${s.shopAddress || ''} ${s.shopPhone ? '• Tel: ' + s.shopPhone : ''}</div>
+                        </div>
+                    </div>
+                    <div style="text-align:right;">
+                        <strong>TEKNİK SERVİS FORMU</strong><br>
+                        Tarih: ${formatDateTR(getTodayStr())}
+                    </div>
+                </div>
+                <div class="grid">
+                    <div class="box">
+                        <h4>Müşteri Bilgileri</h4>
+                        <strong>Ad Soyad:</strong> ${c.name}<br>
+                        <strong>Telefon:</strong> ${c.phone}<br>
+                        <strong>Adres:</strong> ${c.address || '-'}
+                    </div>
+                    <div class="box">
+                        <h4>Cihaz & Bakım Bilgisi</h4>
+                        <strong>Cihaz:</strong> ${c.device || 'Su Arıtma Cihazı'}<br>
+                        <strong>Son Değişim:</strong> ${formatDateTR(c.lastDate)}<br>
+                        <strong>Sonraki Bakım:</strong> ${formatDateTR(c.nextDate)} (${c.period} Ay)
+                    </div>
+                </div>
+                <div class="box" style="margin-bottom:16px;">
+                    <h4>Notlar / Teknik Açıklama</h4>
+                    <div>${c.notes || 'Özel not bulunmuyor.'}</div>
+                </div>
+                <h4 style="margin:0 0 4px 0;color:#0369a1;">Bakım ve İşlem Geçmişi</h4>
+                <table>
+                    <thead><tr><th>Tarih</th><th>Yapılan İşlem</th><th>Ücret</th><th>Ödenen</th></tr></thead>
+                    <tbody>${historyRows}</tbody>
+                </table>
+                <div style="text-align:right;margin-top:12px;font-size:14px;">
+                    <strong>Toplam:</strong> ${formatCurrency(c.totalFee)} &nbsp;|&nbsp;
+                    <strong>Ödenen:</strong> ${formatCurrency(c.paidFee)} &nbsp;|&nbsp;
+                    <strong style="color:${balance > 0 ? '#dc2626' : '#059669'};">Kalan Bakiye: ${formatCurrency(balance)}</strong>
+                </div>
+                <div class="sigs">
+                    <div class="sig-box">Servis Teknisyeni İmza</div>
+                    <div class="sig-box">Müşteri Teslim İmza</div>
+                </div>
+            </body>
+            </html>`);
+            win.document.close();
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            } catch (e) {
+                showToast('Hafıza dolu olabilir, lütfen yedek alın!', true);
+            }
+        }
+
+        // OTOMATİK KONUM ÇEKME (GPS + AÇIK ADRES / TERS COĞRAFİ KODLAMA)
+        function getCurrentLocation() {
+            if (!navigator.geolocation) {
+                showToast('Telefonunuz konum özelliğini desteklemiyor', true);
+                return;
+            }
+            const btnText = document.getElementById('btn-loc-text');
+            const btn = document.getElementById('btn-get-location');
+            btnText.textContent = 'Alınıyor...';
+            btn.disabled = true;
+
+            navigator.geolocation.getCurrentPosition(
+                async (pos) => {
+                    const lat = pos.coords.latitude.toFixed(6);
+                    const lng = pos.coords.longitude.toFixed(6);
+                    document.getElementById('cust-lat').value = lat;
+                    document.getElementById('cust-lng').value = lng;
+                    document.getElementById('gps-coords-text').textContent = `GPS: ${lat}, ${lng}`;
+                    document.getElementById('gps-badge').classList.remove('hidden');
+
+                    const addrInput = document.getElementById('cust-address');
+                    let resolvedAddress = '';
+
+                    // BigDataCloud ücretsiz ters coğrafi kodlama API'si ile açık adres çek
+                    try {
+                        const res = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=tr`);
+                        if (res.ok) {
+                            const data = await res.json();
+                            const adminParts = (data.localityInfo && Array.isArray(data.localityInfo.administrative))
+                                ? data.localityInfo.administrative
+                                    .sort((a, b) => (b.adminLevel || 0) - (a.adminLevel || 0))
+                                    .map(item => item.name)
+                                    .filter(Boolean)
+                                : [];
+
+                            const rawParts = [
+                                data.locality || '',
+                                ...adminParts.slice(0, 2),
+                                data.city || data.principalSubdivision || ''
+                            ];
+                            // Tekrar eden ifadeleri temizle
+                            const uniqueParts = rawParts.filter((v, i, arr) => v && arr.findIndex(x => x.toLowerCase() === v.toLowerCase()) === i);
+                            if (uniqueParts.length > 0) {
+                                resolvedAddress = uniqueParts.join(', ');
+                            }
+                        }
+                    } catch (err) {
+                        resolvedAddress = '';
+                    }
+
+                    if (resolvedAddress) {
+                        addrInput.value = resolvedAddress;
+                    } else {
+                        addrInput.value = `Enlem: ${lat}, Boylam: ${lng}`;
+                    }
+
+                    btnText.textContent = 'Konumumu Al';
+                    btn.disabled = false;
+                    showToast('Konum başarıyla alındı!');
+                },
+                () => {
+                    btnText.textContent = 'Konumumu Al';
+                    btn.disabled = false;
+                    showToast('Konum izni verilmedi veya GPS kapalı', true);
+                },
+                { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+            );
+        }
+
+        function clearGPS() {
+            document.getElementById('cust-lat').value = '';
+            document.getElementById('cust-lng').value = '';
+            document.getElementById('gps-badge').classList.add('hidden');
+        }
+
+        // FOTOĞRAF YÜKLEME VE SIKIŞTIRMA (HTML5 Canvas: Max 400x400px, JPEG 0.7)
+        function handlePhotoUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                const img = new Image();
+                img.onload = function() {
+                    const maxDim = 400;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > h && w > maxDim) {
+                        h = Math.round((h * maxDim) / w);
+                        w = maxDim;
+                    } else if (h >= w && h > maxDim) {
+                        w = Math.round((w * maxDim) / h);
+                        h = maxDim;
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    const compressed = canvas.toDataURL('image/jpeg', 0.7);
+                    setPhotoPreview(compressed);
+                };
+                img.src = evt.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function setPhotoPreview(dataUrl) {
+            document.getElementById('cust-photo-data').value = dataUrl || '';
+            const box = document.getElementById('photo-preview-box');
+            const rmBtn = document.getElementById('remove-photo-btn');
+            if (dataUrl) {
+                box.innerHTML = `<img src="${dataUrl}" class="w-full h-full object-cover" alt="Önizleme">`;
+                rmBtn.classList.remove('hidden');
+            } else {
+                box.innerHTML = `<i class="ph-fill ph-camera text-2xl"></i>`;
+                rmBtn.classList.add('hidden');
+            }
+        }
+
+        function removePhoto() {
+            const input = document.getElementById('cust-photo-input');
+            if (input) input.value = '';
+            setPhotoPreview('');
+        }
+
+        function openLightbox(src) {
+            if (!src) return;
+            document.getElementById('lightbox-img').src = src;
+            document.getElementById('photo-lightbox').classList.remove('hidden');
+        }
+
+        function closeLightbox() {
+            document.getElementById('photo-lightbox').classList.add('hidden');
+            document.getElementById('lightbox-img').src = '';
+        }
+
+        // Toast Bildirimi (Önceki zamanlayıcıyı temizleyip 2.5 sn sonra gizler)
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            document.getElementById('toast-msg').textContent = msg;
+            icon.className = isError ? 'ph-fill ph-warning-circle text-rose-400 text-lg' : 'ph-fill ph-check-circle text-emerald-400 text-lg';
+
+            if (toastTimer) {
+                clearTimeout(toastTimer);
+                toastTimer = null;
+            }
+
+            toast.classList.remove('toast-hidden');
+            toast.classList.add('toast-visible');
+
+            toastTimer = setTimeout(() => {
+                hideToast();
+            }, 2500);
+        }
+
+        function hideToast() {
+            const toast = document.getElementById('toast');
+            if (toastTimer) {
+                clearTimeout(toastTimer);
+                toastTimer = null;
+            }
+            toast.classList.remove('toast-visible');
+            toast.classList.add('toast-hidden');
+        }
+
+        // Onay Modalı
+        function openConfirmModal(title, desc, callback) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-desc').textContent = desc;
+            confirmCallback = callback;
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+        function closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+            confirmCallback = null;
+        }
+        document.getElementById('confirm-yes-btn').addEventListener('click', () => {
+            if (confirmCallback) confirmCallback();
+            closeConfirmModal();
+        });
+
+        // Sekme Değiştirme
+        function switchTab(tabName, filter = null) {
+            ['dashboard', 'customers', 'payments', 'settings'].forEach(t => {
+                document.getElementById('tab-' + t).classList.add('hidden');
+                const btn = document.getElementById('nav-' + t);
+                btn.className = 'nav-btn flex flex-col items-center justify-center py-3 px-2 rounded-2xl text-slate-300 hover:text-white transition active:scale-95 min-h-[60px]';
+                const icon = btn.querySelector('i');
+                icon.className = icon.className.replace('ph-fill', 'ph');
+            });
+
+            document.getElementById('tab-' + tabName).classList.remove('hidden');
+            const activeBtn = document.getElementById('nav-' + tabName);
+            activeBtn.className = 'nav-btn flex flex-col items-center justify-center py-3 px-2 rounded-2xl bg-brand-600 text-white shadow-md transition active:scale-95 min-h-[60px]';
+            const activeIcon = activeBtn.querySelector('i');
+            activeIcon.className = activeIcon.className.replace('ph ', 'ph-fill ');
+
+            if (filter && tabName === 'customers') {
+                setCustomerFilter(filter);
+            }
+
+            renderAll();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goToSearchFromDashboard() {
+            const q = document.getElementById('dashboard-search').value;
+            document.getElementById('customer-search').value = q;
+            switchTab('customers', 'all');
+        }
+
+        function setCustomerFilter(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-chip').forEach(btn => {
+                if (btn.dataset.filter === filter) {
+                    btn.className = 'filter-chip px-4 py-2.5 rounded-full text-xs font-bold whitespace-nowrap bg-slate-900 text-white shadow-sm transition';
+                } else {
+                    btn.className = 'filter-chip px-4 py-2.5 rounded-full text-xs font-bold whitespace-nowrap bg-white text-slate-600 border border-slate-200 transition';
+                }
+            });
+            renderCustomers();
+        }
+
+        function renderAll() {
+            renderDashboard();
+            renderCustomers();
+            renderPayments();
+        }
+
+        // Müşteri Kartı HTML Oluşturucu
+        function createCustomerCardHTML(c) {
+            const status = getMaintenanceStatus(c.nextDate);
+            const balance = Math.max(0, (Number(c.totalFee) || 0) - (Number(c.paidFee) || 0));
+            const waText = encodeURIComponent(buildWaMessage(c));
+            const waUrl = `https://wa.me/${formatPhoneForWa(c.phone)}?text=${waText}`;
+            const telUrl = `tel:${formatPhoneForTel(c.phone)}`;
+            const mapsUrl = getMapsUrl(c);
+
+            const thumbHTML = c.photo
+                ? `<img src="${c.photo}" onclick="event.stopPropagation(); openLightbox('${c.photo}')" class="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0 cursor-pointer" alt="${c.name}">`
+                : `<div class="w-12 h-12 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center shrink-0 border border-brand-100"><i class="ph-fill ph-drop text-xl"></i></div>`;
+
+            return `
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+                <div class="flex items-start gap-3 cursor-pointer" onclick="openDetailModal('${c.id}')">
+                    ${thumbHTML}
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-start justify-between gap-2">
+                            <h3 class="font-extrabold text-slate-900 text-base leading-snug truncate">${c.name}</h3>
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${status.badgeClass} shrink-0">${status.label}</span>
+                        </div>
+                        <p class="text-xs text-slate-500 truncate mt-0.5">${c.device || 'Su Arıtma Cihazı'}</p>
+                        ${c.address ? `<p class="text-[11px] text-slate-400 truncate mt-0.5"><i class="ph ph-map-pin"></i> ${c.address}</p>` : ''}
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-2.5 rounded-xl cursor-pointer border border-slate-100" onclick="openDetailModal('${c.id}')">
+                    <div>
+                        <span class="text-slate-400 block">Sonraki Değişim</span>
+                        <span class="font-bold text-slate-800">${formatDateTR(c.nextDate)}</span>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-slate-400 block">Kalan Bakiye</span>
+                        <span class="font-extrabold ${balance > 0 ? 'text-rose-600' : 'text-emerald-600'}">${balance > 0 ? formatCurrency(balance) : 'Borç Yok'}</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-4 gap-1.5 pt-0.5">
+                    <a href="${telUrl}" class="flex flex-col items-center justify-center py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 text-[10px] font-bold transition">
+                        <i class="ph-fill ph-phone text-base text-brand-600 mb-0.5"></i>
+                        <span>Ara</span>
+                    </a>
+                    <a href="${waUrl}" target="_blank" class="flex flex-col items-center justify-center py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 active:scale-95 text-emerald-700 text-[10px] font-bold transition">
+                        <i class="ph-fill ph-whatsapp-logo text-base mb-0.5"></i>
+                        <span>WhatsApp</span>
+                    </a>
+                    <a href="${mapsUrl}" target="_blank" class="flex flex-col items-center justify-center py-2 rounded-xl bg-sky-50 hover:bg-sky-100 active:scale-95 text-sky-700 text-[10px] font-bold transition">
+                        <i class="ph-fill ph-map-pin text-base mb-0.5"></i>
+                        <span>Harita</span>
+                    </a>
+                    <button onclick="openDetailModal('${c.id}')" class="flex flex-col items-center justify-center py-2 rounded-xl bg-brand-50 hover:bg-brand-100 active:scale-95 text-brand-700 text-[10px] font-bold transition">
+                        <i class="ph-bold ph-note-pencil text-base mb-0.5"></i>
+                        <span>Detay</span>
+                    </button>
+                </div>
+            </div>`;
+        }
+
+        function renderDashboard() {
+            const total = appData.customers.length;
+            let overdue = 0;
+            let upcoming = 0;
+            let receivables = 0;
+            const urgentCustomers = [];
+
+            appData.customers.forEach(c => {
+                const st = getMaintenanceStatus(c.nextDate);
+                if (st.key === 'overdue') { overdue++; urgentCustomers.push({ ...c, _days: st.days }); }
+                else if (st.key === 'upcoming') { upcoming++; urgentCustomers.push({ ...c, _days: st.days }); }
+                receivables += Math.max(0, (Number(c.totalFee) || 0) - (Number(c.paidFee) || 0));
+            });
+
+            document.getElementById('stat-total-customers').textContent = total;
+            document.getElementById('stat-overdue').textContent = overdue;
+            document.getElementById('stat-upcoming').textContent = upcoming;
+            document.getElementById('stat-receivables').textContent = formatCurrency(receivables);
+
+            urgentCustomers.sort((a, b) => a._days - b._days);
+            const container = document.getElementById('dashboard-urgent-list');
+            if (urgentCustomers.length === 0) {
+                container.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-slate-400 text-sm border border-slate-200">
+                    <i class="ph-fill ph-check-circle text-3xl text-emerald-400 mb-2"></i>
+                    <p class="font-bold text-slate-600">Harika! Geciken veya yaklaşan bakım yok.</p>
+                </div>`;
+            } else {
+                container.innerHTML = urgentCustomers.slice(0, 5).map(createCustomerCardHTML).join('');
+            }
+        }
+
+        function renderCustomers() {
+            const q = (document.getElementById('customer-search').value || '').toLowerCase().trim();
+            let list = appData.customers.filter(c => {
+                const matchText = (c.name || '').toLowerCase().includes(q) ||
+                                  (c.phone || '').toLowerCase().includes(q) ||
+                                  (c.address || '').toLowerCase().includes(q) ||
+                                  (c.device || '').toLowerCase().includes(q);
+                if (!matchText) return false;
+
+                const st = getMaintenanceStatus(c.nextDate);
+                const bal = Math.max(0, (Number(c.totalFee) || 0) - (Number(c.paidFee) || 0));
+
+                if (currentFilter === 'overdue') return st.key === 'overdue';
+                if (currentFilter === 'upcoming') return st.key === 'upcoming';
+                if (currentFilter === 'debt') return bal > 0;
+                return true;
+            });
+
+            list.sort((a, b) => new Date(a.nextDate) - new Date(b.nextDate));
+            const container = document.getElementById('customers-list');
+            if (list.length === 0) {
+                container.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-slate-400 text-sm border border-slate-200">
+                    <i class="ph ph-users text-3xl mb-2"></i>
+                    <p>Bu kritere uygun müşteri bulunamadı.</p>
+                </div>`;
+            } else {
+                container.innerHTML = list.map(createCustomerCardHTML).join('');
+            }
+        }
+
+        function renderPayments() {
+            let totalCollected = 0;
+            let totalPending = 0;
+            const debtors = [];
+
+            appData.customers.forEach(c => {
+                totalCollected += Number(c.paidFee) || 0;
+                const bal = Math.max(0, (Number(c.totalFee) || 0) - (Number(c.paidFee) || 0));
+                if (bal > 0) {
+                    totalPending += bal;
+                    debtors.push({ ...c, balance: bal });
+                }
+            });
+
+            document.getElementById('ledger-total-collected').textContent = formatCurrency(totalCollected);
+            document.getElementById('ledger-total-pending').textContent = formatCurrency(totalPending);
+
+            const debtorsEl = document.getElementById('debtors-list');
+            if (debtors.length === 0) {
+                debtorsEl.innerHTML = `<div class="bg-white rounded-2xl p-4 text-center text-xs text-slate-500 border border-slate-200">Borçlu müşteri bulunmuyor. 🎉</div>`;
+            } else {
+                debtorsEl.innerHTML = debtors.map(d => `
+                    <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between gap-3">
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-sm">${d.name}</h4>
+                            <p class="text-xs text-rose-600 font-bold">Kalan: ${formatCurrency(d.balance)}</p>
+                        </div>
+                        <button onclick="openPaymentModal('${d.id}')" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-sm flex items-center gap-1">
+                            <i class="ph-bold ph-hand-coins"></i> Ödeme Al
+                        </button>
+                    </div>
+                `).join('');
+            }
+
+            const txEl = document.getElementById('recent-transactions-list');
+            const sortedTx = [...appData.transactions].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 15);
+            if (sortedTx.length === 0) {
+                txEl.innerHTML = `<div class="bg-white rounded-2xl p-4 text-center text-xs text-slate-500 border border-slate-200">Henüz kayıtlı işlem yok.</div>`;
+            } else {
+                txEl.innerHTML = sortedTx.map(t => `
+                    <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between">
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-sm">${t.customerName}</h4>
+                            <p class="text-xs text-slate-500">${t.type} • ${formatDateTR(t.date)}</p>
+                        </div>
+                        <span class="font-extrabold text-emerald-600 text-sm">+${formatCurrency(t.amount)}</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // MÜŞTERİ EKLE / DÜZENLE MODAL
+        function calculateNextDatePreview() {
+            const last = document.getElementById('cust-last-date').value;
+            const period = document.getElementById('cust-period').value;
+            if (last) {
+                document.getElementById('next-date-preview').textContent = formatDateTR(addMonthsToDate(last, period));
+            }
+        }
+
+        function openCustomerModal(custId = null) {
+            document.getElementById('customer-form').reset();
+            clearGPS();
+            removePhoto();
+
+            if (custId) {
+                const c = appData.customers.find(x => x.id === custId);
+                if (!c) return;
+                document.getElementById('customer-modal-title').textContent = 'Müşteriyi Düzenle';
+                document.getElementById('cust-id').value = c.id;
+                document.getElementById('cust-name').value = c.name;
+                document.getElementById('cust-phone').value = c.phone;
+                document.getElementById('cust-device').value = c.device || '';
+                document.getElementById('cust-address').value = c.address || '';
+                document.getElementById('cust-last-date').value = c.lastDate || getTodayStr();
+                document.getElementById('cust-period').value = c.period || 6;
+                document.getElementById('cust-total-fee').value = c.totalFee || 0;
+                document.getElementById('cust-paid-fee').value = c.paidFee || 0;
+                document.getElementById('cust-notes').value = c.notes || '';
+                if (c.lat && c.lng) {
+                    document.getElementById('cust-lat').value = c.lat;
+                    document.getElementById('cust-lng').value = c.lng;
+                    document.getElementById('gps-coords-text').textContent = `GPS: ${c.lat}, ${c.lng}`;
+                    document.getElementById('gps-badge').classList.remove('hidden');
+                }
+                if (c.photo) {
+                    setPhotoPreview(c.photo);
+                }
+            } else {
+                document.getElementById('customer-modal-title').textContent = 'Yeni Müşteri Ekle';
+                document.getElementById('cust-id').value = '';
+                document.getElementById('cust-last-date').value = getTodayStr();
+                document.getElementById('cust-period').value = (appData.settings && appData.settings.defaultPeriod) ? appData.settings.defaultPeriod : 6;
+            }
+            calculateNextDatePreview();
+            document.getElementById('customer-modal').classList.remove('hidden');
+        }
+
+        function closeCustomerModal() {
+            document.getElementById('customer-modal').classList.add('hidden');
+        }
+
+        function saveCustomer(e) {
+            e.preventDefault();
+            const id = document.getElementById('cust-id').value;
+            const name = document.getElementById('cust-name').value.trim();
+            const phone = document.getElementById('cust-phone').value.trim();
+            const device = document.getElementById('cust-device').value.trim();
+            const address = document.getElementById('cust-address').value.trim();
+            const lat = document.getElementById('cust-lat').value || null;
+            const lng = document.getElementById('cust-lng').value || null;
+            const photo = document.getElementById('cust-photo-data').value || '';
+            const lastDate = document.getElementById('cust-last-date').value;
+            const period = parseInt(document.getElementById('cust-period').value) || 6;
+            const nextDate = addMonthsToDate(lastDate, period);
+            const totalFee = Number(document.getElementById('cust-total-fee').value) || 0;
+            const paidFee = Number(document.getElementById('cust-paid-fee').value) || 0;
+            const notes = document.getElementById('cust-notes').value.trim();
+
+            if (id) {
+                const idx = appData.customers.findIndex(x => x.id === id);
+                if (idx > -1) {
+                    appData.customers[idx] = { ...appData.customers[idx], name, phone, device, address, lat, lng, photo, lastDate, period, nextDate, totalFee, paidFee, notes };
+                }
+                showToast('Müşteri güncellendi');
+            } else {
+                const newCust = {
+                    id: 'c_' + Date.now(),
+                    name, phone, device, address, lat, lng, photo, lastDate, period, nextDate, totalFee, paidFee, notes,
+                    history: []
+                };
+                appData.customers.unshift(newCust);
+                if (paidFee > 0) {
+                    appData.transactions.unshift({
+                        id: 't_' + Date.now(),
+                        customerId: newCust.id,
+                        customerName: name,
+                        date: lastDate,
+                        type: 'İlk Kayıt Ödemesi',
+                        amount: paidFee
+                    });
+                }
+                showToast('Yeni müşteri eklendi');
+            }
+            saveData();
+            closeCustomerModal();
+            renderAll();
+        }
+
+        // MÜŞTERİ DETAY MODAL
+        function openDetailModal(custId) {
+            const c = appData.customers.find(x => x.id === custId);
+            if (!c) return;
+            const st = getMaintenanceStatus(c.nextDate);
+            const balance = Math.max(0, (Number(c.totalFee) || 0) - (Number(c.paidFee) || 0));
+            const mapsUrl = getMapsUrl(c);
+
+            document.getElementById('detail-name').textContent = c.name;
+            document.getElementById('detail-device').textContent = c.device || 'Su Arıtma Cihazı';
+
+            const photoBlock = c.photo ? `
+                <div onclick="openLightbox('${c.photo}')" class="relative rounded-2xl overflow-hidden border border-slate-200 cursor-pointer group">
+                    <img src="${c.photo}" class="w-full h-44 object-cover" alt="${c.name}">
+                    <span class="absolute bottom-2 right-2 bg-slate-900/70 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg flex items-center gap-1">
+                        <i class="ph-bold ph-magnifying-glass-plus"></i> Büyüt
+                    </span>
+                </div>` : '';
+
+            const historyHTML = (c.history && c.history.length > 0)
+                ? c.history.map(h => `
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs space-y-1">
+                        <div class="flex justify-between font-bold text-slate-700">
+                            <span>${h.type}</span>
+                            <span>${formatDateTR(h.date)}</span>
+                        </div>
+                        <div class="flex justify-between text-slate-500">
+                            <span>Ücret: ${formatCurrency(h.fee)}</span>
+                            <span class="text-emerald-600 font-semibold">Ödenen: ${formatCurrency(h.paid)}</span>
+                        </div>
+                        ${h.notes ? `<p class="text-slate-600 italic mt-1">${h.notes}</p>` : ''}
+                    </div>
+                `).join('')
+                : `<p class="text-xs text-slate-400 text-center py-3">Henüz bakım kaydı eklenmemiş.</p>`;
+
+            document.getElementById('detail-content').innerHTML = `
+                ${photoBlock}
+                <div class="bg-slate-50 rounded-2xl p-4 space-y-2.5 text-sm border border-slate-200/80">
+                    <div class="flex justify-between"><span class="text-slate-500">Telefon:</span><span class="font-bold">${c.phone}</span></div>
+                    <div class="flex justify-between items-start gap-2"><span class="text-slate-500 shrink-0">Adres:</span><span class="font-medium text-right text-xs">${c.address || '-'}</span></div>
+                    <div class="flex justify-between items-center"><span class="text-slate-500">Harita:</span><a href="${mapsUrl}" target="_blank" class="inline-flex items-center gap-1 bg-sky-100 text-sky-800 px-3 py-1 rounded-xl text-xs font-bold"><i class="ph-fill ph-map-pin"></i> Haritada Aç</a></div>
+                    <div class="flex justify-between"><span class="text-slate-500">Periyot:</span><span class="font-bold">${c.period} Ay</span></div>
+                    <div class="flex justify-between items-center"><span class="text-slate-500">Sonraki Değişim:</span><span class="px-2 py-0.5 rounded-full text-xs font-bold border ${st.badgeClass}">${formatDateTR(c.nextDate)} (${st.label})</span></div>
+                    <div class="flex justify-between pt-2 border-t border-slate-200"><span class="text-slate-500">Toplam / Ödenen:</span><span class="font-bold">${formatCurrency(c.totalFee)} / ${formatCurrency(c.paidFee)}</span></div>
+                    <div class="flex justify-between"><span class="text-slate-500">Kalan Borç:</span><span class="font-extrabold ${balance > 0 ? 'text-rose-600' : 'text-emerald-600'}">${formatCurrency(balance)}</span></div>
+                    ${c.notes ? `<div class="pt-2 border-t border-slate-200 text-xs text-slate-600"><strong>Not:</strong> ${c.notes}</div>` : ''}
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button onclick="openMaintenanceModal('${c.id}')" class="bg-teal-600 hover:bg-teal-700 text-white font-bold py-3.5 rounded-2xl text-xs flex items-center justify-center gap-1.5 shadow-sm">
+                        <i class="ph-bold ph-wrench text-base"></i> Bakım Ekle
+                    </button>
+                    ${balance > 0 ? `
+                    <button onclick="openPaymentModal('${c.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-2xl text-xs flex items-center justify-center gap-1.5 shadow-sm">
+                        <i class="ph-bold ph-hand-coins text-base"></i> Ödeme Al
+                    </button>` : `
+                    <button onclick="closeDetailModal(); openCustomerModal('${c.id}')" class="bg-brand-600 hover:bg-brand-700 text-white font-bold py-3.5 rounded-2xl text-xs flex items-center justify-center gap-1.5 shadow-sm">
+                        <i class="ph-bold ph-pencil-simple text-base"></i> Düzenle
+                    </button>`}
+                </div>
+
+                <div class="space-y-2.5">
+                    <h4 class="font-bold text-slate-800 text-sm flex items-center gap-1.5">
+                        <i class="ph-fill ph-clock-counter-clockwise text-brand-600"></i> Bakım & Filtre Geçmişi
+                    </h4>
+                    <div class="space-y-2">${historyHTML}</div>
+                </div>
+
+                <div class="flex gap-2.5 pt-2 border-t border-slate-100">
+                    <button onclick="openServiceFormPDF('${c.id}')" class="flex-1 py-3 rounded-2xl bg-sky-100 text-sky-800 font-bold text-xs flex items-center justify-center gap-1.5">
+                        <i class="ph-bold ph-file-pdf text-base"></i> Servis Formu (PDF)
+                    </button>
+                    <button onclick="closeDetailModal(); openCustomerModal('${c.id}')" class="py-3 px-3.5 rounded-2xl bg-slate-100 text-slate-700 font-bold text-xs">Düzenle</button>
+                    <button onclick="deleteCustomer('${c.id}')" class="py-3 px-3.5 rounded-2xl bg-red-50 text-red-600 font-bold text-xs flex items-center gap-1">
+                        <i class="ph-bold ph-trash"></i>
+                    </button>
+                </div>
+            `;
+            document.getElementById('detail-modal').classList.remove('hidden');
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detail-modal').classList.add('hidden');
+        }
+
+        function deleteCustomer(custId) {
+            openConfirmModal('Müşteriyi Sil', 'Bu müşteri ve tüm bakım geçmişi kalıcı olarak silinecek.', () => {
+                appData.customers = appData.customers.filter(x => x.id !== custId);
+                saveData();
+                closeDetailModal();
+                renderAll();
+                showToast('Müşteri silindi');
+            });
+        }
+
+        // BAKIM EKLEME
+        function openMaintenanceModal(custId) {
+            document.getElementById('maint-cust-id').value = custId;
+            document.getElementById('maint-date').value = getTodayStr();
+            document.getElementById('maint-fee').value = '';
+            document.getElementById('maint-paid').value = '';
+            document.getElementById('maint-notes').value = '';
+            document.getElementById('maintenance-modal').classList.remove('hidden');
+        }
+        function closeMaintenanceModal() {
+            document.getElementById('maintenance-modal').classList.add('hidden');
+        }
+        function saveMaintenance(e) {
+            e.preventDefault();
+            const custId = document.getElementById('maint-cust-id').value;
+            const c = appData.customers.find(x => x.id === custId);
+            if (!c) return;
+
+            const type = document.getElementById('maint-type').value;
+            const date = document.getElementById('maint-date').value;
+            const fee = Number(document.getElementById('maint-fee').value) || 0;
+            const paid = Number(document.getElementById('maint-paid').value) || 0;
+            const notes = document.getElementById('maint-notes').value.trim();
+
+            if (!c.history) c.history = [];
+            c.history.unshift({ id: 'h_' + Date.now(), date, type, fee, paid, notes });
+
+            c.lastDate = date;
+            c.nextDate = addMonthsToDate(date, c.period || 6);
+            c.totalFee = (Number(c.totalFee) || 0) + fee;
+            c.paidFee = (Number(c.paidFee) || 0) + paid;
+
+            if (paid > 0) {
+                appData.transactions.unshift({
+                    id: 't_' + Date.now(),
+                    customerId: c.id,
+                    customerName: c.name,
+                    date,
+                    type,
+                    amount: paid
+                });
+            }
+
+            saveData();
+            closeMaintenanceModal();
+            openDetailModal(c.id);
+            renderAll();
+            showToast('Bakım kaydedildi & tarih güncellendi');
+        }
+
+        // HIZLI ÖDEME
+        function openPaymentModal(custId) {
+            const c = appData.customers.find(x => x.id === custId);
+            if (!c) return;
+            const bal = Math.max(0, (Number(c.totalFee) || 0) - (Number(c.paidFee) || 0));
+            document.getElementById('pay-cust-id').value = c.id;
+            document.getElementById('pay-cust-name').textContent = c.name;
+            document.getElementById('pay-cust-balance').textContent = formatCurrency(bal);
+            document.getElementById('pay-amount').value = bal;
+            document.getElementById('pay-amount').max = bal;
+            document.getElementById('payment-modal').classList.remove('hidden');
+        }
+        function closePaymentModal() {
+            document.getElementById('payment-modal').classList.add('hidden');
+        }
+        function saveQuickPayment(e) {
+            e.preventDefault();
+            const custId = document.getElementById('pay-cust-id').value;
+            const c = appData.customers.find(x => x.id === custId);
+            if (!c) return;
+            const amount = Number(document.getElementById('pay-amount').value) || 0;
+            const note = document.getElementById('pay-note').value.trim() || 'Ödeme Tahsilatı';
+
+            c.paidFee = (Number(c.paidFee) || 0) + amount;
+            appData.transactions.unshift({
+                id: 't_' + Date.now(),
+                customerId: c.id,
+                customerName: c.name,
+                date: getTodayStr(),
+                type: note,
+                amount
+            });
+
+            saveData();
+            closePaymentModal();
+            closeDetailModal();
+            renderAll();
+            showToast(`${formatCurrency(amount)} tahsil edildi`);
+        }
+
+        // YEDEKLEME (EXPORT / IMPORT)
+        function exportData() {
+            const dataStr = JSON.stringify(appData, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `su_aritma_yedek_${getTodayStr()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Yedek dosyası indirildi');
+        }
+
+        function importData(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                try {
+                    const parsed = JSON.parse(evt.target.result);
+                    if (parsed && Array.isArray(parsed.customers)) {
+                        appData = parsed;
+                        if (!appData.transactions) appData.transactions = [];
+                        appData.settings = { ...DEFAULT_SETTINGS, ...(appData.settings || {}) };
+                        saveData();
+                        applySettingsToUI();
+                        renderAll();
+                        showToast('Yedek başarıyla yüklendi!');
+                    } else {
+                        showToast('Geçersiz yedek dosyası', true);
+                    }
+                } catch (err) {
+                    showToast('Dosya okunamadı', true);
+                }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        }
+
+        function confirmClearAllData() {
+            openConfirmModal('Tüm Verileri Sil', 'Örnek veriler dahil tüm müşteri, fotoğraf ve kasa kayıtları silinecek. (Dükkan ayarlarınız korunur.)', () => {
+                appData = {
+                    customers: [],
+                    transactions: [],
+                    settings: { ...DEFAULT_SETTINGS, ...(appData.settings || {}) }
+                };
+                saveData();
+                renderAll();
+                showToast('Tüm müşteri ve kasa verileri temizlendi');
+            });
+        }
+
+        // SABAH 08:00 BAKIM HATIRLATICISI (iPhone Takvim .ics + Tarayıcı Bildirimi)
+        function formatIcsDate(dateStr, hour = '08', minute = '00') {
+            const clean = (dateStr || getTodayStr()).replace(/-/g, '');
+            return `${clean}T${hour}${minute}00`;
+        }
+
+        function exportMorningCalendar() {
+            const list = appData.customers.filter(c => c.nextDate);
+            if (list.length === 0) {
+                showToast('Takvime eklenecek bakım kaydı yok', true);
+                return;
+            }
+
+            let icsLines = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//Su Aritma Pro//TR',
+                'CALSCALE:GREGORIAN',
+                'METHOD:PUBLISH'
+            ];
+
+            const todayStr = getTodayStr();
+            let addedCount = 0;
+
+            list.forEach(c => {
+                // Geciken bakımları bugünün sabah 08:00'ine al, gelecektekileri kendi tarihine koy
+                const eventDate = c.nextDate < todayStr ? todayStr : c.nextDate;
+                const dtStart = formatIcsDate(eventDate, '08', '00');
+                const dtEnd = formatIcsDate(eventDate, '08', '30');
+                const st = getMaintenanceStatus(c.nextDate);
+                const statusPrefix = st.key === 'overdue' ? 'GECİKMİŞ BAKIM' : 'FİLTRE BAKIMI';
+                const desc = `Müşteri: ${c.name}\\nTel: ${c.phone}\\nCihaz: ${c.device || '-'}\\nAdres: ${c.address || '-'}`;
+
+                icsLines.push(
+                    'BEGIN:VEVENT',
+                    `UID:${c.id}-${eventDate}@suaritmapro`,
+                    `DTSTART:${dtStart}`,
+                    `DTEND:${dtEnd}`,
+                    `SUMMARY:${statusPrefix}: ${c.name}`,
+                    `DESCRIPTION:${desc}`,
+                    'BEGIN:VALARM',
+                    'TRIGGER:-PT0M',
+                    'ACTION:DISPLAY',
+                    `DESCRIPTION:${c.name} - Filtre değişim zamanı geldi!`,
+                    'END:VALARM',
+                    'END:VEVENT'
+                );
+                addedCount++;
+            });
+
+            icsLines.push('END:VCALENDAR');
+
+            const blob = new Blob([icsLines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `su_aritma_08_00_hatirlatici_${todayStr}.ics`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast(`${addedCount} bakım 08:00 alarmı olarak indirildi!`);
+        }
+
+        function requestDailyNotification() {
+            if (!('Notification' in window)) {
+                showToast('Bu tarayıcı bildirimleri desteklemiyor', true);
+                return;
+            }
+            Notification.requestPermission().then(permission => {
+                if (permission === 'granted') {
+                    const dueToday = appData.customers.filter(c => getDaysDiff(c.nextDate) <= 0);
+                    const msg = dueToday.length > 0
+                        ? `Bugün günü gelen / geciken ${dueToday.length} bakımınız var!`
+                        : 'Bugün günü gelen bakım bulunmuyor.';
+                    new Notification('Su Arıtma Pro - 08:00 Hatırlatıcı', { body: msg });
+                    showToast('Bildirim izni verildi ve test gönderildi!');
+                } else {
+                    showToast('Bildirim izni reddedildi', true);
+                }
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            renderAll();
+        });
+    </script>
+</body>
+</html>
