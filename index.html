@@ -72,10 +72,15 @@
                     <p id="header-shop-subtitle" class="text-[11px] text-sky-200 truncate">Servis • Stok • Kasa • Takip</p>
                 </div>
             </div>
-            <button onclick="openCustomerModal()" class="bg-white text-slate-900 hover:bg-sky-50 active:scale-95 px-3.5 py-2.5 rounded-2xl text-xs font-extrabold flex items-center gap-1.5 shadow-md shrink-0 transition">
-                <i class="ph-bold ph-plus text-sm text-brand-600"></i>
-                <span>Yeni Müşteri</span>
-            </button>
+            <div class="flex items-center gap-2 shrink-0">
+                <span id="cloud-status-badge" title="Bulut Bağlantı Durumu" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/10 text-[10px] font-bold text-sky-100">
+                    <span class="w-2 h-2 rounded-full bg-amber-400"></span> Bağlanıyor
+                </span>
+                <button onclick="openCustomerModal()" class="bg-white text-slate-900 hover:bg-sky-50 active:scale-95 px-3.5 py-2.5 rounded-2xl text-xs font-extrabold flex items-center gap-1.5 shadow-md shrink-0 transition">
+                    <i class="ph-bold ph-plus text-sm text-brand-600"></i>
+                    <span>Yeni Müşteri</span>
+                </button>
+            </div>
         </div>
     </header>
 
@@ -324,7 +329,16 @@
 
             <!-- Yedekleme -->
             <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 space-y-3">
-                <h2 class="font-extrabold text-base text-slate-800">Veri Yedekleme (JSON)</h2>
+                <h2 class="font-extrabold text-base text-slate-800">Bulut Senkronizasyonu & Yedek</h2>
+                <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3 text-xs space-y-1">
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold text-sky-900">Senkronizasyon Durumu:</span>
+                        <span id="settings-cloud-status" class="font-extrabold text-amber-600">Bağlanıyor...</span>
+                    </div>
+                    <div class="text-[11px] text-slate-600 break-all">
+                        <strong>Cihaz / Kullanıcı Kimliği:</strong> <span id="settings-user-id">-</span>
+                    </div>
+                </div>
                 <div class="grid grid-cols-2 gap-3">
                     <button onclick="exportData()" class="py-3 rounded-2xl bg-slate-900 text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
                         <i class="ph-bold ph-download-simple text-base"></i> Yedek İndir
@@ -782,7 +796,10 @@
 
         // Veri Yükleme / Kaydetme
         function saveData() {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            // Bulut senkronizasyonu aktifse doğrudan buluta kaydet
+            if (window.syncToCloud) {
+                window.syncToCloud(appData);
+            }
         }
         function seedSampleData() {
             const today = getTodayStr();
@@ -825,27 +842,8 @@
             saveData();
         }
         function loadData() {
-            const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('su_aritma_pro_data_v1');
-            if (raw) {
-                try {
-                    appData = JSON.parse(raw);
-                    if (!Array.isArray(appData.customers)) appData.customers = [];
-                    if (!Array.isArray(appData.transactions)) appData.transactions = [];
-                    if (!Array.isArray(appData.expenses)) appData.expenses = [];
-                    if (!Array.isArray(appData.appointments)) appData.appointments = [];
-                    if (!Array.isArray(appData.inventory)) {
-                        appData.inventory = [
-                            { id: 'i1', name: '1. Aşama Sediment Filtre', qty: 10, min: 3 },
-                            { id: 'i2', name: '2-3. Aşama Karbon Filtre', qty: 10, min: 3 },
-                            { id: 'i3', name: 'Membran Filtre', qty: 5, min: 2 },
-                            { id: 'i4', name: 'Tatlandırıcı Filtre', qty: 5, min: 2 }
-                        ];
-                    }
-                    appData.settings = { ...DEFAULT_SETTINGS, ...(appData.settings || {}) };
-                } catch (e) {
-                    seedSampleData();
-                }
-            } else {
+            // Başlangıçta örnek veriyle açılır, bulut bağlantısı kurulunca canlı veriler otomatik gelir
+            if (!appData.customers || appData.customers.length === 0) {
                 seedSampleData();
             }
             applySettingsToUI();
@@ -1703,6 +1701,116 @@
         window.addEventListener('DOMContentLoaded', () => {
             loadData();
             renderAll();
+        });
+    </script>
+
+    <!-- GERÇEK ZAMANLI BULUT SENKRONİZASYONU -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'su-aritma-pro';
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let isApplyingRemote = false;
+
+        function setCloudStatus(text, isOnline) {
+            const badge = document.getElementById('cloud-status-badge');
+            const settingsText = document.getElementById('settings-cloud-status');
+            if (badge) {
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full ${isOnline ? 'bg-emerald-400' : 'bg-amber-400'}"></span> ${text}`;
+            }
+            if (settingsText) {
+                settingsText.textContent = text;
+                settingsText.className = `font-extrabold ${isOnline ? 'text-emerald-600' : 'text-amber-600'}`;
+            }
+        }
+
+        window.syncToCloud = async function(dataToSave) {
+            if (!currentUser || !db || isApplyingRemote) return;
+            try {
+                const stateDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'workspace', 'main_state');
+                await setDoc(stateDocRef, {
+                    payload: JSON.stringify(dataToSave),
+                    updatedAt: Date.now(),
+                    updatedBy: currentUser.uid
+                });
+            } catch (err) {
+                console.error('Bulut kayıt hatası:', err);
+                setCloudStatus('Kayıt Hatası', false);
+            }
+        };
+
+        async function initCloudSync() {
+            if (typeof __firebase_config === 'undefined') {
+                setCloudStatus('Çevrimdışı', false);
+                return;
+            }
+            try {
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // Önce kimlik doğrulaması (RULE 3)
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                if (!currentUser) return;
+
+                const userIdEl = document.getElementById('settings-user-id');
+                if (userIdEl) userIdEl.textContent = currentUser.uid;
+                setCloudStatus('Çevrimiçi', true);
+
+                // Ortak veri yolunu canlı dinle (RULE 1)
+                const stateDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'workspace', 'main_state');
+                onSnapshot(stateDocRef, (snap) => {
+                    if (!snap.exists()) {
+                        // İlk açılışta mevcut veriyi buluta yükle
+                        window.syncToCloud(appData);
+                        return;
+                    }
+                    const remote = snap.data();
+                    if (remote && remote.payload) {
+                        try {
+                            isApplyingRemote = true;
+                            const parsed = JSON.parse(remote.payload);
+                            appData = {
+                                customers: Array.isArray(parsed.customers) ? parsed.customers : [],
+                                transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+                                expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
+                                inventory: Array.isArray(parsed.inventory) ? parsed.inventory : [],
+                                appointments: Array.isArray(parsed.appointments) ? parsed.appointments : [],
+                                settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) }
+                            };
+                            applySettingsToUI();
+                            renderAll();
+                            setCloudStatus('Senkronize', true);
+                        } catch (parseErr) {
+                            console.error('Veri çözümleme hatası:', parseErr);
+                        } finally {
+                            isApplyingRemote = false;
+                        }
+                    }
+                }, (error) => {
+                    console.error('Bulut dinleme hatası:', error);
+                    setCloudStatus('Bağlantı Hatası', false);
+                });
+            } catch (err) {
+                console.error('Bulut başlatma hatası:', err);
+                setCloudStatus('Bağlantı Yok', false);
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initCloudSync();
         });
     </script>
 </body>
