@@ -44,7 +44,6 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
     .animate-fade-in { animation: fadeIn 0.2s ease-out; }
-    /* Dark Mode */
     body.dark { background-color: #020617; color: #f1f5f9; }
     body.dark .glass-header, body.dark .glass-nav { background: rgba(15, 23, 42, 0.9); border-color: #1e293b !important; }
     body.dark .bg-white { background-color: #0f172a !important; color: #f1f5f9; border-color: #1e293b !important; }
@@ -56,7 +55,6 @@
     body.dark .text-slate-600 { color: #94a3b8 !important; }
     body.dark .border-slate-200, body.dark .border-slate-100, body.dark .border-slate-200\/70 { border-color: #1e293b !important; }
     body.dark input, body.dark select, body.dark textarea { background-color: #1e293b !important; color: #f8fafc !important; border-color: #334155 !important; }
-    /* Print */
     @media print {
       body { background: #fff !important; padding: 0 !important; color: #000 !important; }
       header, nav, .no-print, #tab-dashboard, #tab-customers, #tab-maintenance, #tab-finance { display: none !important; }
@@ -67,7 +65,6 @@
 </head>
 <body class="antialiased">
 
-  <!-- ÜST BAŞLIK -->
   <header class="glass-header sticky top-0 z-30 border-b border-slate-200/80 px-4 pb-3 no-print">
     <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
@@ -86,12 +83,9 @@
     </div>
   </header>
 
-  <!-- ANA İÇERİK -->
   <main class="max-w-lg mx-auto px-3.5 pt-3.5 space-y-4">
 
-    <!-- ===================== 1. ÖZET (DASHBOARD) ===================== -->
     <section id="tab-dashboard" class="space-y-3.5 animate-fade-in">
-      <!-- Günlük İş Özeti & Bildirim Kartı -->
       <div id="dailySummaryCard" class="bg-gradient-to-br from-slate-900 to-sky-900 text-white rounded-2xl p-4 shadow-md space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <div>
@@ -103,7 +97,6 @@
         <div id="dailySummaryBody" class="grid grid-cols-2 gap-2 text-xs"></div>
       </div>
 
-      <!-- Yedekleme Hatırlatma Uyarısı (7 günde bir) -->
       <div id="backupAlertBanner" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-3 flex items-center justify-between gap-2 text-xs shadow-sm">
         <div class="min-w-0">
           <div class="font-extrabold text-amber-900">💾 Yedekleme Hatırlatması</div>
@@ -112,7 +105,6 @@
         <button onclick="exportData()" class="shrink-0 bg-amber-600 text-white font-bold text-[10px] px-3 py-1.5 rounded-xl">Şimdi Al</button>
       </div>
 
-      <!-- İstatistik Kartları (Tıklanabilir) -->
       <div class="grid grid-cols-2 gap-2.5">
         <button onclick="goToCustomersWithFilter('all')" class="text-left bg-white rounded-2xl p-3.5 border border-slate-200/70 shadow-sm active:scale-[0.98] transition">
           <div class="flex items-center justify-between">
@@ -137,7 +129,7 @@
         </button>
         <button onclick="switchTab('finance')" class="text-left bg-white rounded-2xl p-3.5 border border-emerald-200/70 shadow-sm active:scale-[0.98] transition">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-semibold text-emerald-700">Kayıtlı Ciro</span>
+            <span class="text-[11px] font-semibold text-emerald-700">Tahsilat</span>
             <span class="text-xs text-emerald-400">›</span>
           </div>
           <div id="statRevenue" class="text-xl font-extrabold text-emerald-600 mt-1">0 ₺</div>
@@ -145,13 +137,11 @@
         </button>
       </div>
 
-      <!-- Hızlı Aksiyonlar -->
       <div class="grid grid-cols-2 gap-2.5">
         <button onclick="openCustomerModal()" class="accent-bg text-white font-bold text-xs py-3 rounded-2xl shadow-sm active:scale-[0.98] transition">+ Yeni Müşteri</button>
         <button onclick="switchTab('receipt')" class="bg-slate-900 text-white font-bold text-xs py-3 rounded-2xl shadow-sm active:scale-[0.98] transition">🧾 Servis Fişi / Teklif</button>
       </div>
 
-      <!-- Acil Bakım Hatırlatmaları -->
       <div class="bg-white rounded-2xl p-4 border border-slate-200/70 shadow-sm space-y-2.5">
         <div class="flex items-center justify-between">
           <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider">🚨 Acil Bakım Hatırlatmaları</h3>
@@ -160,7 +150,6 @@
         <div id="urgentList" class="space-y-2"></div>
       </div>
 
-      <!-- Randevu / Hatırlatma Notları -->
       <div class="bg-white rounded-2xl p-4 border border-slate-200/70 shadow-sm space-y-2.5">
         <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider">📅 Randevu & Hatırlatmalar</h3>
         <form onsubmit="addReminder(event)" class="flex gap-1.5">
@@ -171,21 +160,18 @@
         <div id="reminderList" class="space-y-1.5"></div>
       </div>
 
-      <!-- Son Servis Fişleri -->
       <div class="bg-white rounded-2xl p-4 border border-slate-200/70 shadow-sm space-y-2.5">
         <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider">🧾 Son Servis Fişleri</h3>
         <div id="recentReceiptsList" class="space-y-2"></div>
       </div>
     </section>
 
-    <!-- ===================== 2. MÜŞTERİLER ===================== -->
     <section id="tab-customers" class="hidden space-y-3 animate-fade-in">
       <div class="flex gap-2">
         <input id="custSearch" oninput="renderCustomers()" type="search" placeholder="İsim, telefon, adres, marka, seri no ara..." class="flex-1 bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs shadow-sm outline-none focus:border-sky-500" />
         <button onclick="openCustomerModal()" class="accent-bg text-white font-bold text-xs px-4 rounded-2xl shadow-sm shrink-0">+ Ekle</button>
       </div>
 
-      <!-- Filtre Chipleri -->
       <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
         <button onclick="setCustomerFilter('all')" data-filter="all" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-bold accent-bg text-white">Tümü</button>
         <button onclick="setCustomerFilter('overdue')" data-filter="overdue" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600">🔴 Geciken</button>
@@ -195,7 +181,6 @@
         <button onclick="setCustomerFilter('uncalled')" data-filter="uncalled" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600">📞 Bu Hafta Aranmayan</button>
       </div>
 
-      <!-- Sayaç, Mahalle & Sıralama -->
       <div class="grid grid-cols-12 items-center gap-1.5 px-0.5">
         <span id="customerCountLabel" class="col-span-3 text-[11px] font-bold text-slate-500">0 müşteri</span>
         <select id="custNeighborhood" onchange="renderCustomers()" class="col-span-4 bg-white border border-slate-200 rounded-xl px-2 py-1 text-[10px] font-bold text-slate-700 outline-none">
@@ -212,12 +197,10 @@
       <div id="customerList" class="space-y-2.5"></div>
     </section>
 
-    <!-- ===================== 3. BAKIM TAKİBİ ===================== -->
     <section id="tab-maintenance" class="hidden space-y-3.5 animate-fade-in">
       <div id="maintenanceList" class="space-y-4"></div>
     </section>
 
-    <!-- ===================== 4. SERVİS FİŞİ / TEKLİF ===================== -->
     <section id="tab-receipt" class="hidden space-y-4 animate-fade-in">
       <div class="bg-white rounded-2xl p-4 border border-slate-200/70 shadow-sm space-y-3.5 no-print">
         <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
@@ -271,7 +254,6 @@
           </div>
         </div>
 
-        <!-- Hızlı İşlem / Filtre Seçimi -->
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1.5">İşlem / Filtre Ekle (Stoktan Otomatik Düşer)</label>
           <div id="rcptQuickServices" class="flex flex-wrap gap-1.5 mb-2"></div>
@@ -324,7 +306,6 @@
 
         <textarea id="rcptNotes" oninput="updateReceiptPreview()" rows="2" placeholder="Ekstra servis notu / yapılan işlem açıklaması..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-sky-500"></textarea>
 
-        <!-- Dijital İmza -->
         <div class="space-y-1">
           <div class="flex items-center justify-between">
             <label class="text-xs font-semibold text-slate-600">✍️ Müşteri Dijital İmzası</label>
@@ -334,7 +315,6 @@
         </div>
       </div>
 
-      <!-- CANLI FİŞ ÖNİZLEME -->
       <div id="receiptPreviewCard" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3 text-slate-900">
         <div class="flex items-start justify-between border-b border-slate-200 pb-3 gap-2">
           <div class="flex items-center gap-2.5 min-w-0">
@@ -405,7 +385,6 @@
         </div>
       </div>
 
-      <!-- Fiş Aksiyon Butonları -->
       <div class="grid grid-cols-3 gap-2 no-print">
         <button onclick="saveReceipt()" class="accent-bg text-white font-bold text-xs py-3 rounded-2xl shadow-sm">💾 Kaydet</button>
         <button onclick="window.print()" class="bg-slate-900 text-white font-bold text-xs py-3 rounded-2xl shadow-sm">🖨️ Yazdır/PDF</button>
@@ -413,9 +392,7 @@
       </div>
     </section>
 
-    <!-- ===================== 5. KASA / STOK / TEDARİKÇİ ===================== -->
     <section id="tab-finance" class="hidden space-y-3.5 animate-fade-in">
-      <!-- Tarih Filtresi -->
       <div class="bg-white rounded-2xl p-3 border border-slate-200/70 shadow-sm flex items-center justify-between gap-2">
         <span class="text-xs font-extrabold text-slate-800">📊 Kasa Dönemi</span>
         <select id="finPeriodFilter" onchange="renderFinance()" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold outline-none">
@@ -428,7 +405,7 @@
 
       <div class="grid grid-cols-3 gap-2">
         <div class="bg-white rounded-2xl p-3 border border-emerald-200/70 shadow-sm">
-          <div class="text-[10px] font-bold text-emerald-700">Gelir</div>
+          <div class="text-[10px] font-bold text-emerald-700">Tahsilat</div>
           <div id="finIncome" class="text-sm font-extrabold text-emerald-600 mt-0.5">0 ₺</div>
         </div>
         <div class="bg-white rounded-2xl p-3 border border-red-200/70 shadow-sm">
@@ -441,7 +418,6 @@
         </div>
       </div>
 
-      <!-- Gider Ekleme -->
       <div class="bg-white rounded-2xl p-4 border border-slate-200/70 shadow-sm space-y-2.5">
         <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider">💸 Gider Kaydı</h3>
         <form onsubmit="addExpense(event)" class="grid grid-cols-12 gap-1.5">
@@ -452,7 +428,6 @@
         <div id="expenseList" class="space-y-1.5"></div>
       </div>
 
-      <!-- Stok / Yedek Parça & Hazır Fiyat Listesi -->
       <div class="bg-white rounded-2xl p-4 border border-slate-200/70 shadow-sm space-y-3">
         <div class="flex items-center justify-between">
           <div>
@@ -470,7 +445,6 @@
         <div id="stockList" class="space-y-2"></div>
       </div>
 
-      <!-- Tedarikçi / Toptancı Borç Takibi -->
       <div class="bg-white rounded-2xl p-4 border border-slate-200/70 shadow-sm space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div>
@@ -495,7 +469,6 @@
     </section>
   </main>
 
-  <!-- ALT HIZLI MENÜ (5 SEKME) -->
   <nav class="glass-nav fixed bottom-0 left-0 right-0 z-30 border-t border-slate-200/80 no-print">
     <div class="max-w-lg mx-auto grid grid-cols-5 px-1 pt-2">
       <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn flex flex-col items-center gap-0.5 py-1 accent-text">
@@ -516,7 +489,6 @@
     </div>
   </nav>
 
-  <!-- MÜŞTERİ EKLE / DÜZENLE MODALI -->
   <div id="customerModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center no-print">
     <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto p-4 space-y-3">
       <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
@@ -545,7 +517,6 @@
           <textarea id="custAddress" rows="2" placeholder="Mahalle, sokak, bina no..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-sky-500"></textarea>
         </div>
 
-        <!-- Pompalı / Pompasız & Aşama -->
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Pompa Durumu</label>
@@ -586,7 +557,6 @@
           </div>
         </div>
 
-        <!-- Hızlı Cihaz Özellikleri Butonu -->
         <button type="button" onclick="toggleQuickSpecPanel()" class="w-full py-2 rounded-xl border border-sky-200 bg-sky-50 text-sky-700 font-bold text-xs flex items-center justify-center gap-1.5">⚡ Hızlı Cihaz Özellikleri (Marka / Renk / Basınç / Fiyat)</button>
         <div id="quickSpecPanel" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2.5">
           <div>
@@ -651,7 +621,6 @@
     </div>
   </div>
 
-  <!-- MÜŞTERİ DETAY, DETAYLI BAKIM EKLEME & GEÇMİŞ MODALI -->
   <div id="historyModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center no-print">
     <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto p-4 space-y-3">
       <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
@@ -662,7 +631,6 @@
         <button onclick="document.getElementById('historyModal').classList.add('hidden')" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button>
       </div>
       <div id="histCustomerDetails" class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 text-xs space-y-1.5"></div>
-      <!-- TDS Grafiği -->
       <div id="histTdsChartBox" class="hidden bg-sky-50/50 border border-sky-200/70 rounded-2xl p-3 space-y-2">
         <div class="flex items-center justify-between">
           <p class="text-[11px] font-extrabold text-sky-900">📊 TDS Su Kalitesi Geçmişi</p>
@@ -672,7 +640,6 @@
       </div>
       <div id="histBalanceBox" class="bg-amber-50 border border-amber-200 rounded-2xl p-3 flex items-center justify-between"></div>
 
-      <!-- Detaylı Bakım Nasıl Yapıldı Formu -->
       <form onsubmit="addCustomerMaintenance(event)" class="bg-sky-50/70 border border-sky-200/80 rounded-2xl p-3 space-y-2.5">
         <div class="flex items-center justify-between">
           <p class="text-xs font-extrabold text-sky-900">🛠️ Detaylı Bakım Kaydı Ekle</p>
@@ -701,13 +668,11 @@
           </div>
         </div>
 
-        <!-- Değişen Filtre / Parçalar (Çoklu Seçim) -->
         <div>
           <label class="block text-[10px] font-bold text-slate-600 mb-1">Değişen Filtre / Parçalar (Dokunarak Seç)</label>
           <div id="hmPartChips" class="flex flex-wrap gap-1"></div>
         </div>
 
-        <!-- Ölçüm & Kontrol Değerleri -->
         <div class="grid grid-cols-4 gap-1.5">
           <div>
             <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Giriş TDS</label>
@@ -731,7 +696,6 @@
           </div>
         </div>
 
-        <!-- Nasıl Yapıldı? Detaylı Açıklama -->
         <div>
           <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Bakım Nasıl Yapıldı? (Detaylı İşlem Özeti)</label>
           <textarea id="hmNote" rows="2" placeholder="Örn: Ön 3 filtre söküldü, housingler temizlendi, yıkama yapıldı, kaçak kontrolü sonrası teslim edildi..." class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs outline-none focus:border-sky-500"></textarea>
@@ -744,7 +708,6 @@
     </div>
   </div>
 
-  <!-- AYARLAR MODALI -->
   <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center no-print">
     <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto p-4 space-y-3.5">
       <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
@@ -752,7 +715,6 @@
         <button onclick="document.getElementById('settingsModal').classList.add('hidden')" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button>
       </div>
       <form onsubmit="saveSettings(event)" class="space-y-3">
-        <!-- Firma Logosu -->
         <div class="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-2xl p-2.5">
           <div id="setLogoPreview" class="w-12 h-12 rounded-xl accent-bg text-white flex items-center justify-center text-xl overflow-hidden shrink-0">💧</div>
           <div class="flex-1 min-w-0">
@@ -785,7 +747,6 @@
         <input id="setAddress" type="text" placeholder="Firma Adresi / IBAN" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs" />
         <input id="setReceiptFooter" type="text" placeholder="Servis Fişi Alt Notu" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs" />
 
-        <!-- Tema & Karanlık Mod -->
         <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-2.5">
           <span class="text-xs font-bold text-slate-700">Tema Rengi</span>
           <div class="flex gap-1.5">
@@ -797,7 +758,6 @@
           </div>
         </div>
 
-        <!-- WhatsApp Ayarı -->
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-2">
           <label class="flex items-center justify-between text-xs font-bold text-slate-700">
             <span>💬 WhatsApp Otomatik Mesaj Yaz</span>
@@ -806,13 +766,11 @@
           <textarea id="setWaTemplate" rows="2" placeholder="{isim}, {cihaz}, {tarih}, {firma}" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-[11px]"></textarea>
         </div>
 
-        <!-- Özelleştirilebilir Hızlı Seçenekler -->
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-2">
           <p class="text-xs font-bold text-slate-700">⚡ Hızlı Cihaz Seçenekleri</p>
           <div id="quickOptionsEditor" class="space-y-2"></div>
         </div>
 
-        <!-- Hafıza Kullanımı -->
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1">
           <div class="flex justify-between text-[11px] font-bold text-slate-600">
             <span>Hafıza Kullanımı (localStorage)</span>
@@ -836,11 +794,12 @@
     </div>
   </div>
 
-  <!-- TOAST -->
   <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[60] bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg no-print"></div>
 
   <script>
     const STORAGE_KEY = 'aquaservis_pro_v2';
+    const DRIVE_BACKUP_URL = 'https://script.google.com/macros/s/AKfycbyabzYQrVW5E-UIHyBLK4QXx-oufyPXG8hV3ruOYTgnYJOvKdDQhdazSAcnf9s3FzfG/exec';
+
     const DEFAULT_SETTINGS = {
       company: 'AquaServis Pro',
       tech: 'Servis Teknisyeni',
@@ -891,6 +850,7 @@
     let receiptLineItems = [];
     let currentHistoryCustomerId = null;
     let selectedHmParts = new Set();
+    let cloudSyncTimer = null;
 
     function loadData() {
       try {
@@ -921,9 +881,24 @@
 
     function saveStorage() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({ customers, receipts, expenses, reminders, stockItems, suppliers, settings, quickOptions }));
+        const payload = JSON.stringify({ customers, receipts, expenses, reminders, stockItems, suppliers, settings, quickOptions });
+        localStorage.setItem(STORAGE_KEY, payload);
         updateHeaderBrand();
-      } catch { showToast('Hafıza dolu! Lütfen JSON yedek alın.'); }
+        clearTimeout(cloudSyncTimer);
+        cloudSyncTimer = setTimeout(() => syncToGoogleDrive(payload), 3000);
+      } catch {
+        showToast('Hafıza dolu! Lütfen JSON yedek alın.');
+      }
+    }
+
+    function syncToGoogleDrive(payload) {
+      if (!navigator.onLine || !DRIVE_BACKUP_URL || !DRIVE_BACKUP_URL.includes('script.google.com')) return;
+      fetch(DRIVE_BACKUP_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain' },
+        body: payload
+      }).catch(() => {});
     }
 
     function updateHeaderBrand() {
@@ -967,11 +942,14 @@
       return { key: 'ok', label: `${diff} gün var`, cls: 'bg-emerald-100 text-emerald-700', border: 'border-l-4 border-l-emerald-500', diff, next };
     }
 
+    function getReceiptCollected(r) {
+      if (r.docMode === 'quote') return 0;
+      return r.paid ? Number(r.price || 0) : Number(r.paidAmount || 0);
+    }
+
     function getReceiptRemaining(r) {
       if (r.docMode === 'quote') return 0;
-      const total = Number(r.price || 0);
-      const paid = r.paid ? total : Number(r.paidAmount || 0);
-      return Math.max(0, total - paid);
+      return Math.max(0, Number(r.price || 0) - getReceiptCollected(r));
     }
 
     function getCustomerDebt(c) {
@@ -1019,11 +997,10 @@
       }
     }
 
-    // DASHBOARD
     function renderDashboard() {
       const overdue = customers.filter(c => getMaintenanceStatus(c).key === 'overdue');
       const upcoming = customers.filter(c => getMaintenanceStatus(c).key === 'upcoming');
-      const revenue = receipts.filter(r => r.docMode !== 'quote').reduce((s, r) => s + Number(r.price || 0), 0);
+      const revenue = receipts.filter(r => r.docMode !== 'quote').reduce((s, r) => s + getReceiptCollected(r), 0);
       const pending = receipts.reduce((s, r) => s + getReceiptRemaining(r), 0);
       const lowStock = stockItems.filter(s => s.min > 0 && s.qty <= s.min).length;
 
@@ -1162,7 +1139,6 @@
         </div>`).join('');
     }
 
-    // CUSTOMERS
     function setCustomerFilter(f) { currentFilter = f; updateFilterChipUI(); renderCustomers(); }
     function updateFilterChipUI() {
       document.querySelectorAll('.filter-chip').forEach(ch => {
@@ -1243,7 +1219,6 @@
         }).join('');
     }
 
-    // MAINTENANCE
     function renderMaintenance() {
       const groups = [
         { title: '🔴 Geciken Bakımlar', items: customers.filter(c => getMaintenanceStatus(c).key === 'overdue') },
@@ -1267,7 +1242,6 @@
       `).join('');
     }
 
-    // CUSTOMER MODAL
     function setPumpType(t) {
       document.getElementById('custPump').value = t;
       document.getElementById('btnPump').className = `py-2 rounded-xl text-[11px] font-bold border ${t === 'Pompalı' ? 'accent-bg text-white accent-border' : 'border-slate-200 bg-slate-50 text-slate-700'}`;
@@ -1275,8 +1249,7 @@
     }
 
     function toggleQuickSpecPanel() {
-      const p = document.getElementById('quickSpecPanel');
-      p.classList.toggle('hidden');
+      document.getElementById('quickSpecPanel').classList.toggle('hidden');
       renderQuickSpecChips();
     }
 
@@ -1408,7 +1381,6 @@
       showToast('Müşteri silindi.');
     }
 
-    // HISTORY & DETAILED MAINTENANCE
     function renderHmPartChips() {
       const el = document.getElementById('hmPartChips');
       if (!el) return;
@@ -1446,7 +1418,6 @@
       `;
 
       const custReceipts = receipts.filter(r => (r.phone && r.phone === c.phone) || r.name === c.name).reverse();
-      // TDS Grafiği
       const tdsEntries = [...custReceipts].reverse().filter(r => r.tdsIn || r.tdsOut).slice(-6);
       const tdsBox = document.getElementById('histTdsChartBox');
       if (tdsEntries.length > 0) {
@@ -1502,7 +1473,6 @@
       const note = document.getElementById('hmNote').value.trim();
       const parts = Array.from(selectedHmParts);
 
-      // Seçilen parçaları stoktan otomatik düş
       parts.forEach(part => {
         const key = part.toLowerCase().split(' ')[0];
         const st = stockItems.find(x => x.min > 0 && x.name.toLowerCase().includes(key));
@@ -1583,12 +1553,14 @@
       } else {
         receiptLineItems = [{ name: r.visitType || 'Servis Hizmeti', qty: 1, price: Number(r.price || 0) }];
       }
+      const sigImg = document.getElementById('pvSigImg');
+      if (r.signature) { sigImg.src = r.signature; sigImg.classList.remove('hidden'); }
+      else { sigImg.src = ''; sigImg.classList.add('hidden'); }
       renderLineItems();
       updateReceiptPreview();
       showToast(`${currentReceiptNo} önizlemeye yüklendi.`);
     }
 
-    // RECEIPT / QUOTE
     function generateReceiptNo() { return 'AQ-' + String(receipts.length + 1).padStart(4, '0'); }
     function openReceiptForCustomer(id) {
       switchTab('receipt');
@@ -1681,6 +1653,8 @@
       const price = Math.max(0, sub - disc);
       const docMode = document.getElementById('rcptDocMode').value;
       const isPaid = document.getElementById('rcptPayStatus').value === 'Ödendi';
+      const sigImg = document.getElementById('pvSigImg');
+      const signature = sigImg && !sigImg.classList.contains('hidden') ? sigImg.src : '';
       const rec = {
         id: 'r_' + Date.now(), no: currentReceiptNo, date: new Date().toISOString().split('T')[0],
         name, phone: document.getElementById('rcptPhone').value.trim(), device: document.getElementById('rcptDevice').value.trim(),
@@ -1688,6 +1662,7 @@
         visitType: document.getElementById('rcptVisitType').value, docMode,
         paid: docMode === 'quote' ? true : isPaid, paidAmount: isPaid ? price : 0, price,
         items: JSON.parse(JSON.stringify(receiptLineItems)),
+        signature,
         notes: document.getElementById('rcptNotes').value.trim()
       };
       receipts.push(rec);
@@ -1721,7 +1696,6 @@
       window.open(`https://wa.me/${intl}?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
-    // SIGNATURE CANVAS
     let sigDrawing = false;
     function resizeSigCanvas() {
       const c = document.getElementById('sigCanvas');
@@ -1756,7 +1730,6 @@
       if (img) { img.src = ''; img.classList.add('hidden'); }
     }
 
-    // FINANCE, STOCK & SUPPLIERS
     function inPeriod(dateStr, period) {
       if (period === 'all' || !dateStr) return true;
       const now = new Date();
@@ -1772,7 +1745,7 @@
 
     function renderFinance() {
       const p = document.getElementById('finPeriodFilter').value;
-      const inc = receipts.filter(r => r.docMode !== 'quote' && inPeriod(r.date, p)).reduce((s, r) => s + Number(r.price || 0), 0);
+      const inc = receipts.filter(r => r.docMode !== 'quote' && inPeriod(r.date, p)).reduce((s, r) => s + getReceiptCollected(r), 0);
       const exps = expenses.filter(e => inPeriod(e.date, p));
       const expTotal = exps.reduce((s, e) => s + Number(e.amount || 0), 0);
       document.getElementById('finIncome').textContent = inc.toLocaleString('tr-TR') + ' ₺';
@@ -1851,7 +1824,6 @@
         </div>`).join('');
     }
 
-    // SETTINGS
     function applyTheme(color, save = true) {
       settings.theme = color;
       document.documentElement.style.setProperty('--accent', color);
@@ -2002,11 +1974,16 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-      loadData();
-      currentReceiptNo = generateReceiptNo();
-      initSignaturePad();
-      renderDashboard();
-      startNotificationScheduler();
+      try {
+        loadData();
+        currentReceiptNo = generateReceiptNo();
+        initSignaturePad();
+        renderDashboard();
+        startNotificationScheduler();
+      } catch (err) {
+        console.error(err);
+        showToast('Başlatma sırasında bir hata oluştu.');
+      }
     });
   </script>
 </body>
