@@ -798,7 +798,7 @@
 
   <script>
     const STORAGE_KEY = 'aquaservis_pro_v2';
-    const DRIVE_BACKUP_URL = 'https://script.google.com/macros/s/AKfycbyabzYQrVW5E-UIHyBLK4QXx-oufyPXG8hV3ruOYTgnYJOvKdDQhdazSAcnf9s3FzfG/exec';
+    const DRIVE_BACKUP_URL = 'https://script.google.com/macros/s/AKfycbzBw4cU23AUWBZNLl_ULUmkM3E69nfAYBQ5yiYqTc5_gav-kxD4rQORAHhIA6YtF1Sc/exec';
 
     const DEFAULT_SETTINGS = {
       company: 'AquaServis Pro',
@@ -892,7 +892,8 @@
     }
 
     function syncToGoogleDrive(payload) {
-      if (!navigator.onLine || !DRIVE_BACKUP_URL || !DRIVE_BACKUP_URL.includes('script.google.com')) return;
+      if (!navigator.onLine || !payload || String(payload).trim().length < 2) return;
+      if (!DRIVE_BACKUP_URL || !DRIVE_BACKUP_URL.includes('script.google.com')) return;
       fetch(DRIVE_BACKUP_URL, {
         method: 'POST',
         mode: 'no-cors',
