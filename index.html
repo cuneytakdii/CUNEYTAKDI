@@ -44,6 +44,7 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
     .animate-fade-in { animation: fadeIn 0.2s ease-out; }
+    /* Dark Mode */
     body.dark { background-color: #020617; color: #f1f5f9; }
     body.dark .glass-header, body.dark .glass-nav { background: rgba(15, 23, 42, 0.9); border-color: #1e293b !important; }
     body.dark .bg-white { background-color: #0f172a !important; color: #f1f5f9; border-color: #1e293b !important; }
@@ -55,6 +56,7 @@
     body.dark .text-slate-600 { color: #94a3b8 !important; }
     body.dark .border-slate-200, body.dark .border-slate-100, body.dark .border-slate-200\/70 { border-color: #1e293b !important; }
     body.dark input, body.dark select, body.dark textarea { background-color: #1e293b !important; color: #f8fafc !important; border-color: #334155 !important; }
+    /* Print */
     @media print {
       body { background: #fff !important; padding: 0 !important; color: #000 !important; }
       header, nav, .no-print, #tab-dashboard, #tab-customers, #tab-maintenance, #tab-finance { display: none !important; }
@@ -65,6 +67,7 @@
 </head>
 <body class="antialiased">
 
+  <!-- ÜST BAŞLIK -->
   <header class="glass-header sticky top-0 z-30 border-b border-slate-200/80 px-4 pb-3 no-print">
     <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
@@ -83,8 +86,10 @@
     </div>
   </header>
 
+  <!-- ANA İÇERİK -->
   <main class="max-w-lg mx-auto px-3.5 pt-3.5 space-y-4">
 
+    <!-- ===================== 1. ÖZET (DASHBOARD) ===================== -->
     <section id="tab-dashboard" class="space-y-3.5 animate-fade-in">
       <div id="dailySummaryCard" class="bg-gradient-to-br from-slate-900 to-sky-900 text-white rounded-2xl p-4 shadow-md space-y-2.5">
         <div class="flex items-center justify-between gap-2">
@@ -166,6 +171,7 @@
       </div>
     </section>
 
+    <!-- ===================== 2. MÜŞTERİLER ===================== -->
     <section id="tab-customers" class="hidden space-y-3 animate-fade-in">
       <div class="flex gap-2">
         <input id="custSearch" oninput="renderCustomers()" type="search" placeholder="İsim, telefon, adres, marka, seri no ara..." class="flex-1 bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs shadow-sm outline-none focus:border-sky-500" />
@@ -197,10 +203,12 @@
       <div id="customerList" class="space-y-2.5"></div>
     </section>
 
+    <!-- ===================== 3. BAKIM TAKİBİ ===================== -->
     <section id="tab-maintenance" class="hidden space-y-3.5 animate-fade-in">
       <div id="maintenanceList" class="space-y-4"></div>
     </section>
 
+    <!-- ===================== 4. SERVİS FİŞİ / TEKLİF ===================== -->
     <section id="tab-receipt" class="hidden space-y-4 animate-fade-in">
       <div class="bg-white rounded-2xl p-4 border border-slate-200/70 shadow-sm space-y-3.5 no-print">
         <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
@@ -315,6 +323,7 @@
         </div>
       </div>
 
+      <!-- CANLI FİŞ ÖNİZLEME -->
       <div id="receiptPreviewCard" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3 text-slate-900">
         <div class="flex items-start justify-between border-b border-slate-200 pb-3 gap-2">
           <div class="flex items-center gap-2.5 min-w-0">
@@ -392,6 +401,7 @@
       </div>
     </section>
 
+    <!-- ===================== 5. KASA / STOK / TEDARİKÇİ ===================== -->
     <section id="tab-finance" class="hidden space-y-3.5 animate-fade-in">
       <div class="bg-white rounded-2xl p-3 border border-slate-200/70 shadow-sm flex items-center justify-between gap-2">
         <span class="text-xs font-extrabold text-slate-800">📊 Kasa Dönemi</span>
@@ -469,6 +479,7 @@
     </section>
   </main>
 
+  <!-- ALT HIZLI MENÜ -->
   <nav class="glass-nav fixed bottom-0 left-0 right-0 z-30 border-t border-slate-200/80 no-print">
     <div class="max-w-lg mx-auto grid grid-cols-5 px-1 pt-2">
       <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn flex flex-col items-center gap-0.5 py-1 accent-text">
@@ -489,6 +500,7 @@
     </div>
   </nav>
 
+  <!-- MÜŞTERİ EKLE / DÜZENLE MODALI -->
   <div id="customerModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center no-print">
     <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto p-4 space-y-3">
       <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
@@ -621,6 +633,7 @@
     </div>
   </div>
 
+  <!-- MÜŞTERİ DETAY, DETAYLI BAKIM EKLEME & GEÇMİŞ MODALI -->
   <div id="historyModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center no-print">
     <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto p-4 space-y-3">
       <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
@@ -708,6 +721,7 @@
     </div>
   </div>
 
+  <!-- AYARLAR MODALI -->
   <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center no-print">
     <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto p-4 space-y-3.5">
       <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
@@ -794,11 +808,13 @@
     </div>
   </div>
 
+  <!-- TOAST -->
   <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[60] bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg no-print"></div>
 
   <script>
     const STORAGE_KEY = 'aquaservis_pro_v2';
-    const DRIVE_BACKUP_URL = 'https://script.google.com/macros/s/AKfycbzBw4cU23AUWBZNLl_ULUmkM3E69nfAYBQ5yiYqTc5_gav-kxD4rQORAHhIA6YtF1Sc/exec';
+    // 1. Adımda oluşturduğunuz Google Apps Script Web Uygulaması URL'sini buraya yapıştırın:
+    const DRIVE_BACKUP_URL = '';
 
     const DEFAULT_SETTINGS = {
       company: 'AquaServis Pro',
@@ -892,8 +908,7 @@
     }
 
     function syncToGoogleDrive(payload) {
-      if (!navigator.onLine || !payload || String(payload).trim().length < 2) return;
-      if (!DRIVE_BACKUP_URL || !DRIVE_BACKUP_URL.includes('script.google.com')) return;
+      if (!navigator.onLine || !DRIVE_BACKUP_URL || !DRIVE_BACKUP_URL.includes('script.google.com')) return;
       fetch(DRIVE_BACKUP_URL, {
         method: 'POST',
         mode: 'no-cors',
